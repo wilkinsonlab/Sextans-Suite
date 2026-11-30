@@ -1,0 +1,117 @@
+uri,title,index_type,analysed_class,family
+https://w3id.org/ejp-rd/fairdatapoints/wp13/distribution/d84236e1-085f-454b-901e-5c8ca278c032,Access distribution of : Distribution of EJPRD WP13 CAKUT proteome data at ProteomeXchange Consortium,Distribution,Distribution,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/distribution/319179f6-f5f1-4b20-bc59-7e076917ce82,Access distribution of : Distribution of Huntington disease,Distribution,Distribution,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/distribution/4b8215da-e58a-4465-ada1-ab09c90618a2,Access distribution of : Distribution of Huntington disease transcriptomics,Distribution,Distribution,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/dataService/c78661e4-80e1-465e-a533-0cbe837beea7,Accessing:,DataService,DataService,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/dataService/70a6640c-c829-41c8-9271-1f74d5d01553,Accessing:,DataService,DataService,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/dataService/785a3f9a-ad1b-41c7-acce-1788b8771336,Accessing:,DataService,DataService,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/dataService/ad38b894-051d-49e3-b23c-dbb8f0bde4e5,Accessing:,DataService,DataService,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/dataService/bff691ae-85cc-4f90-a0b9-eb4df55cf152,Accessing:,DataService,DataService,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/dataService/f60859a0-8c3d-40a4-a3f2-e13c5756f6cf,Accessing:,DataService,DataService,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/dataService/a7a94a65-394c-4231-8876-1bdcc525bee9,Accessing: linksetCreator,DataService,DataService,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/dataService/b543deda-10c5-4631-9843-a2525af7f21b,Accessing: BridgeDb,DataService,DataService,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/dataService/5c0c8435-9000-4b16-8a1d-8b165b4ca345,Accessing: BridgeDbR,DataService,DataService,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/dataService/42c9ea82-0ae2-4f28-aaa2-5432e599def3,Accessing: cytargetlinker.github.io,DataService,DataService,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/dataService/66345896-cd60-40a4-ae06-8051273e94af,Accessing: Graphviz,DataService,DataService,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/dataService/d7568304-bce7-4fd4-bb88-697e53b7ac80,Accessing: ODAMNet,DataService,DataService,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/dataService/d5964ff3-a709-4339-8ff5-671aa008276d,Accessing: Web Services,DataService,DataService,EJPRD-wp13
+https://w3id.org/simpathic/fdp/catalog/53967b97-4b60-4e29-8f25-016cd8cf7b90,Analytical Tools,Catalog,Catalog,SIMPATHIC
+https://w3id.org/ejp-rd/fairdatapoints/wp13/dataservice2/da5f339d-d432-4f31-ba9c-111f8122ae77,Beacon @ RD-Connect,DataService,DataService,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/dataset/00708c83-1511-4cda-a909-39db68018be2,Biotools,Dataset,Dataset,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/catalog/bf209b8a-eb67-4f35-864f-6d02228e1d91,BYOD,Catalog,Catalog,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/catalog/4cad6f79-a7e1-46ef-8706-37f942f4aaea,Catalog for CAKUT,Catalog,Catalog,EJPRD-wp13
+https://erdera.github.io/WP13.3_document_based_fdp/sites/proqolid/eprovide_catalog.ttl,Catalog of Clinical Outcome Assessments,Catalog,Catalog,ePROVIDE
+https://w3id.org/ejp-rd/fairdatapoints/wp13/catalog/d6fce25d-d506-4aa9-91a9-dd8fcdb0ce3c,Cell lines,Catalog,Catalog,EJPRD-wp13
+https://w3id.org/simpathic/fdp/dataset/9225eb84-e5ff-4a86-8e37-13f882f18f56,Cell Lines registered in hPSCreg,Dataset,Dataset,SIMPATHIC
+https://w3id.org/ejp-rd/fairdatapoints/wp13/dataset/c5414323-eab1-483f-a883-77951f246972,Cellosaurus,Dataset,Dataset,EJPRD-wp13
+https://erdera.github.io/WP13.3_document_based_fdp/sites/proqolid/eprovide_dataset.ttl,Clinical Outcome Assessments Dataset,Dataset,Dataset,ePROVIDE
+https://erdera.github.io/WP13.3_document_based_fdp/sites/proqolid/eprovide_distribution.ttl,Clinical Outcome Assessments Search,Distribution,Distribution,ePROVIDE
+https://w3id.org/ejp-rd/fairdatapoints/wp13/distribution/006cd624-c9fe-42c3-b50e-60da9a9f4250,Core Registry data dictionary,Distribution,Distribution,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/distribution/535bd04a-8e6a-403c-9974-8c01ec13e690,csv dump,Distribution,Distribution,EJPRD-wp13
+https://w3id.org/simpathic/fdp/catalog/a3140d13-7798-4b00-ae8e-37e1a1b30aec,Data Assets,Catalog,Catalog,SIMPATHIC
+https://w3id.org/ejp-rd/fairdatapoints/wp13/distribution/db0ba7b6-933e-472a-bf32-5e17cd14b89f,Distribution of: EJPRD WP13 CAKUT mirnome,Distribution,Distribution,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/distribution/01de0918-a7ca-4311-9b2e-1911a21a04ab,Downloadable distribution of : Distribution of Huntington disease,Distribution,Distribution,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/distribution/9f91a17c-905a-4487-9ee2-57502fa7a452,Downloadable distribution of : Distribution of Huntington disease transcriptomics,Distribution,Distribution,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/distribution/f0f58b9c-df0e-4fd4-9f48-36c9b216ef02,e-REC Data Dictionary,Distribution,Distribution,EJPRD-wp13
+https://fdp.eatris.eu,EJP RD Innovation Management Toolbox,DataService,FAIRDataPoint,EATRIS
+https://w3id.org/ejp-rd/fairdatapoints/wp13/catalog/f4517967-c7e1-4962-8af8-e143204f5bee,EJP WP13 Catalog of Data Services,Catalog,Catalog,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/catalog/570649c6-8b50-4617-a558-6e72d4cf5d22,EJP WP13 Data Services Catalog,Catalog,Catalog,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/catalog/5a5ad354-dde4-4385-8756-fc29fdf5089d,EJP WP13 Data Services Catalog,Catalog,Catalog,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/distribution/415775cf-1b41-40e8-834d-1e22e9a24ff6,EJPRD API,Distribution,Distribution,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/distribution/3d2347d8-8333-41a8-bf42-8f45fbca5394,EJPRD REST API,Distribution,Distribution,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/distribution/26c3d8f7-cea7-49f9-af24-63d6fff25ab6,EJPRD REST API,Distribution,Distribution,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/distribution/148e8e92-afd9-45e6-a8ac-82c902c34bf6,EJPRD REST API,Distribution,Distribution,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/distribution/b2e75e0d-da50-4918-80d4-b4ccc44733ea,EJPRD REST API,Distribution,Distribution,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/dataset/0d2930d7-933d-4a5f-86e4-05e9537a18a0,EJPRD WP13 CAKUT mirnome,Dataset,Dataset,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/dataset/d55ad1fa-1a87-4f3e-b841-c0655aaa2785,EJPRD WP13 CAKUT peptidome,Dataset,Dataset,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/distribution/77d674bd-20e3-4fc5-a42a-9b3ed347403a,EJPRD WP13 CAKUT peptidome data,Distribution,Distribution,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/dataset/ff86604c-e9a2-4671-85d4-05708a07a0e5,EJPRD WP13 CAKUT proteome,Dataset,Dataset,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/dataset/53d501a6-2ff7-427c-b7ca-0b3659dc7bee,Epithelial-mesenchymal plasticity induced,Dataset,Dataset,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/dataset/6389ce4a-d07c-4f3c-ada9-ed051d79f6e6,Epithelial-mesenchymal plasticity induced,Dataset,Dataset,EJPRD-wp13
+https://erdera.github.io/WP13.3_document_based_fdp/sites/proqolid/eprovide_fdp.ttl,ePROVIDE FAIR Data Point,FAIRDataPoint,FAIRDataPoint,ePROVIDE
+https://w3id.org/ejp-rd/fairdatapoints/wp13/catalog/f6dbfbcb-9181-49b7-a4a5-2094d7d431e1,ERKNet catalog,Catalog,Catalog,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/patientRegistry/c602ee9d-6415-408d-9a27-3ee7d82f0ed7,ERKReg,PatientRegistry,PatientRegistry,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/catalog/1cbd10f5-849b-48b7-abd7-cc50c9b685a9,ERN EURACAN,Catalog,Catalog,EJPRD-wp13
+https://euro-nmd.codeberg.page/dataset.ttl,EURO-NMD dataset,Dataset,Dataset,EURO-NMD
+https://euro-nmd.codeberg.page/catalog.ttl,EURO-NMD registry catalog,Catalog,Catalog,EURO-NMD
+https://euro-nmd.codeberg.page/distro_rdf.ttl,EURO-NMD Registry Disttribution,Distribution,Distribution,EURO-NMD
+https://euro-nmd.codeberg.page/distro_redcap.ttl,EURO-NMD Registry REDCap distribution,Distribution,Distribution,EURO-NMD
+https://ejp-rd-fdp.ega-archive.org/catalog/ade4ac4e-4b80-4bdc-840b-ff393a70e830,European Genome-phenome Archive,Catalog,Catalog,EGA
+https://ejp-rd-fdp.ega-archive.org,European Genome-phenome Archive,DataService,FAIRDataPoint,EGA
+https://w3id.org/ejp-rd/fairdatapoints/wp13/dataset/d13b0217-5749-4acd-ac29-a50e3a7c0eac,European Rare Kidney Disease Registry,Dataset,Dataset,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/dataset/24771bfd-1f29-4074-82e8-0141e5cc39e7,EuRREB: Core Registry,Dataset,Dataset,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/dataset/753c63d2-4fcd-4e75-9a40-6bc85e97fe11,EuRREB: e-REC,Dataset,Dataset,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/catalog/d852c6c4-5926-4071-a717-58541c5a5f2c,EuRRECa & EuRR-Bone Registries,Catalog,Catalog,EJPRD-wp13
+https://euro-nmd.codeberg.page/fairdatapoint.ttl,FAIR Data Point EURO-NMD,FAIRDataPoint,FAIRDataPoint,EURO-NMD
+https://w3id.org/ejp-rd/fairdatapoints/wp13/catalog/e73fa363-7ce9-4ee1-accf-78370164b529,FDPP test catalog,Catalog,Catalog,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/dataset/37b36e78-86de-47fe-968e-fd05b0cafbad,FDPP test dataset,Dataset,Dataset,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/distribution/e9b1d137-2f3f-4d05-a9e6-f3dc043f11c1,FDPP Test Distribution,Distribution,Distribution,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/distribution/0bf7d169-7a6f-483a-8790-8b5847041c41,FTP Download,Distribution,Distribution,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/catalog/9e74bcf9-06c9-4fd4-8e4b-35035ec5b4ca,GPAP catalog,Catalog,Catalog,EJPRD-wp13
+https://w3id.org/simpathic/fdp/dataset/1c2439fa-e660-4f02-b78b-c6a53bcbfe3d,Harmonized and Merged SKG Graph of Inherited Neurometabolic Diseases,Dataset,Dataset,SIMPATHIC
+https://w3id.org/ejp-rd/fairdatapoints/wp13/dataset/5ac59d6d-47ae-4446-8240-0c963e223fa5,hPSCreg,Dataset,Dataset,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/distribution/2f833bc7-9f14-4c96-b181-664b37c7a015,HTML distribution,Distribution,Distribution,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/distribution/21706468-3300-4a34-9019-e2ed4107ace7,HTML distribution,Distribution,Distribution,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/distribution/19eb429d-2668-4b32-ba06-abe9f8f5d53f,HTML distribution,Distribution,Distribution,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/dataset/049e99aa-0794-4331-8a50-d4cee8641c0f,Huntington disease mRNA,Dataset,Dataset,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/dataset/22238845-1213-43f6-a60f-e84cdc9fa2ed,Huntingtons disease transcriptomics,Dataset,Dataset,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/dataset/25e903e5-a771-4aaf-a341-7727e4eb7bdd,IBM Gene Expression Normalized,Dataset,Dataset,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/distribution/5e295383-17dc-4be7-bfc5-7ec5d4bb81e6,IBM Gene Expression Normalized,Distribution,Distribution,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/dataset/4a0cd0b2-baf5-4831-917f-6a68981c709a,IBM Gene Expression Raw,Dataset,Dataset,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/distribution/35865bed-0483-4fb4-96bb-0cac23ac41ac,IBM Gene Expression Raw,Distribution,Distribution,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/dataset/aaed392c-2cbe-42ba-8ada-29e8763e0789,IBM MicroRNA Expression Normalized,Dataset,Dataset,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/dataset/1ab241f1-be2b-4690-b746-888aba0dd3d3,IBM MicroRNA Expression Raw,Dataset,Dataset,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/distribution/e43c50b9-260a-4793-bcec-e4b7a1a8a93c,IBM miRNA Expression Normalized,Distribution,Distribution,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/distribution/f4f6ba07-a276-4048-b31b-5089c7923757,IBM miRNA Expression Raw,Distribution,Distribution,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/dataset/956e29d2-5714-482c-8fd6-a50e3fdedb93,IBM Sample Information,Dataset,Dataset,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/dataset/dfd67457-27cb-48db-a30d-80f0da56f5a4,IBM Whole Exome Sequencing,Dataset,Dataset,EJPRD-wp13
+https://fdp.eatris.eu/dataset/a310cfd0-1011-4415-95da-162c6f4b2263,IMT Browser,Dataset,Dataset,EATRIS
+https://fdp.eatris.eu/catalog/81a1e98e-b0b6-4ae5-9c95-700c859f499e,IMT Catalog,Catalog,Catalog,EATRIS
+https://fdp.eatris.eu/dataset/6f9d7821-0ca9-47e8-9a11-cfeca1f47c1f,IMT Collections,Dataset,Dataset,EATRIS
+https://fdp.eatris.eu/dataset/86ae2fbb-8b46-41d1-8426-f06b07720e0d,IMT Services,Dataset,Dataset,EATRIS
+https://fdp.eatris.eu/dataset/ce3ec658-4e95-4653-8828-ddcdcc9f35b5,IMT Use Cases,Dataset,Dataset,EATRIS
+https://w3id.org/ejp-rd/fairdatapoints/wp13/catalog/1caf4c9b-a31f-49bb-b967-7187b5897bfb,Inclusion Body Myositis datasets,Catalog,Catalog,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13,Incubator for the EJP-RD community FAIR Data Points,DataService,FAIRDataPoint,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/dataService/6ae459cb-9c10-4009-ba94-3a3875f60463,Metabolights API,DataService,DataService,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/catalog/64067663-2dad-4e2c-bf51-0c09a0a0e543,Metabolights Catalog,Catalog,Catalog,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/dataset/335c757c-6ff4-43f2-bac7-8744d648ebf1,MTBLS1,Dataset,Dataset,EJPRD-wp13
+https://fair.ciroco.org,My FAIR Data Point,DataService,FAIRDataPoint,ciroco
+https://w3id.org/ejp-rd/fairdatapoints/wp13/catalog/ae09433a-f392-4ce4-b1bd-6eb68d41454f,Pathways,Catalog,Catalog,EJPRD-wp13
+https://w3id.org/simpathic/fdp/catalog/ea0f1643-f751-49a8-88be-48a0c02b62df,Patient Registries,Catalog,Catalog,SIMPATHIC
+https://w3id.org/ejp-rd/fairdatapoints/wp13/dataset/c439b52e-80c5-4895-87fe-474969c32089,RD-Connect GPAP,Dataset,Dataset,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/distribution/a5861d8c-94d9-4f8e-b598-c3386a63777a,RDF data dump,Distribution,Distribution,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/distribution/afe47976-2330-4f46-a489-1f4a539f3002,REST API for data access,Distribution,Distribution,EJPRD-wp13
+https://w3id.org/simpathic/fdp,SIMPATHIC FAIR Data Point,DataService,FAIRDataPoint,SIMPATHIC
+https://w3id.org/ejp-rd/fairdatapoints/wp13/distribution/81cf8ee1-22de-413e-9a99-dee04b845dcf,SPARQL distribution part of wikidata,Distribution,Distribution,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/dataset/ab340c05-d7f9-448a-bf46-eab9d620bbcd,STARTER,Dataset,Dataset,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/distribution/e2ffef9b-a6e2-4577-a6f7-42c0b307f1ed,Text file,Distribution,Distribution,EJPRD-wp13
+https://w3id.org/ejp-rd/fairdatapoints/wp13/catalog/b79c0c1e-bfa5-4724-a88b-e5597cbc3dfb,Tools and softwares,Catalog,Catalog,EJPRD-wp13
+https://w3id.org/simpathic/fdp/distribution/35888842-2b38-4dc1-b78f-1f5234425e35,Turtle Distribution of SIMPATHIC Cell Lines,Distribution,Distribution,SIMPATHIC
+https://w3id.org/ejp-rd/fairdatapoints/wp13/dataset/04311775-027d-4bf0-8a98-584ed123e7e9,WikiPathways,Dataset,Dataset,EJPRD-wp13
+https://fdp.wikipathways.org/dataset/20260810/index.ttl,WikiPathways 20260810,Dataset,Dataset,WikiPathways
+https://fdp.wikipathways.org/dataset/20260810/gmt/index.ttl,"WikiPathways 20260810, GMT files",Distribution,Distribution,WikiPathways
+https://fdp.wikipathways.org/dataset/20260810/gpml/index.ttl,"WikiPathways 20260810, GPML files",Distribution,Distribution,WikiPathways
+https://fdp.wikipathways.org/dataset/20260810/rdf/index.ttl#gpml,"WikiPathways 20260810, GPMLRDF file",Distribution,Distribution,WikiPathways
+https://fdp.wikipathways.org/dataset/20260810/rdf/index.ttl#wp,"WikiPathways 20260810, WPRDF file",Distribution,Distribution,WikiPathways
+https://fdp.wikipathways.org/catalog/index.ttl,WikiPathways Catalog,Catalog,Catalog,WikiPathways
+https://fdp.wikipathways.org/index.ttl,WikiPathways FAIR Data Point,DataService,FAIRDataPoint,WikiPathways
