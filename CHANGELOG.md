@@ -36,7 +36,19 @@ is still to be decided (see the open questions in `ERDERA_vs_HealthRI_report.md`
 - **FDP bug found and fixed in the fork:** deleting a Catalog whose child types share a link
   predicate (ERDERA's always did, via `dct:hasPart`) aborted part-way and left the Catalog
   undeletable. Fixed in `markwilkinson/FAIRDataPoint` (`GenericMetadataService.delete`, with
-  regression tests) and offered upstream.
+  regression tests) and offered upstream as
+  [FAIRDataTeam/FAIRDataPoint#1084](https://github.com/FAIRDataTeam/FAIRDataPoint/pull/1084).
+- **`fdpserv2` source moved to current upstream FDP (fork `feature/virtuoso-repository` @
+  `58d58eb8`).** The branch the security pipeline clones had fallen 163 commits behind upstream
+  `master` (and predated upstream's project restructure). It now carries current upstream plus the
+  fork's changes re-applied: Virtuoso repository type and Mongo auth (the open upstream PRs
+  #983/#980), OS-package upgrades in the image, upstream CI workflows removed, and the delete fix.
+  The Spring Boot 4.1.3 security bump was dropped because upstream is on **4.2.0**. Moved by a
+  replacement ("ours") merge, so no history was rewritten. Checked on a sandbox Sextans Sight
+  (starts on existing data from the previous version, ERDERA checks pass) and with upstream's full
+  test suite (469 tests). **Not yet built or scanned by `security-patch.sh`**: the next run builds
+  this new base, so treat it as an upgrade (new Trivy findings likely differ) before the image goes
+  into the penetration test.
 - **Reports:** `EJP_ERDERA_Shipped_vs_Declared_report` (md/html/csv) reframed as ERDERA SHACL vs.
   the EJP-RD v1.0 ShEx specification, with corrections; new `ERDERA_vs_HealthRI_report` (md/html/csv)
   assessing how far existing ERDERA FDPs are from the Health-RI v2.1.0 schema; local copy of the
