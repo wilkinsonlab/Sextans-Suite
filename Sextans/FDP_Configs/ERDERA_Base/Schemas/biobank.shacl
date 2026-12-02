@@ -7,14 +7,44 @@
 @prefix sio:  <http://semanticscience.org/resource/> .
 @prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix dpv: <https://w3id.org/dpv#> .
+@prefix healthdcatap: <http://healthdataportal.eu/ns/health#> .
+
+# The Biobank schema extends the (ERDERA) Dataset schema, so Biobank records are typed
+# ejp:Biobank + dcat:Dataset + dcat:Resource, and the edit form shows the Dataset fields.
+# The health-related Dataset properties are optional for Datasets in general (not all ERDERA
+# datasets are health data), but mandatory for Biobanks. The property shapes below that have
+# NO dash:editor are deliberately constraint-only: the FDP server enforces them, but the FDP
+# web form does not render them, so each field still appears only once (from dataset.shacl).
 
 :BiobankShape a sh:NodeShape ;
-  sh:targetClass ejp:Biobank ; 
+  sh:targetClass ejp:Biobank ;
   sh:property [
     sh:path ejp:populationCoverage ;
     sh:node :AnnotationShape ;
     dash:editor dash:BlankNodeEditor ;
-  ] .  
+  ] ,
+  [
+    sh:path healthdcatap:healthCategory ;
+    sh:minCount 1 ;
+    sh:message "A Biobank must have at least one Health Category (e.g. EINS: health data from biobanks and associated databases)" ;
+  ] ,
+  [
+    sh:path healthdcatap:healthTheme ;
+    sh:hasValue <http://www.wikidata.org/entity/Q55789681> ;
+    sh:message "A Biobank must have Health Theme http://www.wikidata.org/entity/Q55789681 (rare disease); more specific themes may be added" ;
+  ] ,
+  [
+    sh:path dct:spatial ;
+    sh:hasValue <http://data.europa.eu/nuts/code/EU> ;
+    sh:message "A Biobank must have Spatial coverage http://data.europa.eu/nuts/code/EU; more specific locations may be added" ;
+  ] ,
+  [
+    sh:path dpv:hasPersonalData ;
+    sh:hasValue dpv:HealthData ;
+    sh:message "A Biobank must have Personal Data https://w3id.org/dpv#HealthData" ;
+  ] .
   
 :AnnotationShape a sh:NodeShape ;
   sh:targetClass sio:SIO_001166;

@@ -1,0 +1,164 @@
+Datatype,ERDERA facet,ERDERA cardinality,Health-RI facet,Health-RI cardinality,Migration impact,Notes
+Catalog,foaf:homePage,0..1,foaf:homepage,0..1,Script,"Same role, different predicate: rename foaf:homePage → foaf:homepage. The stock FDP Catalog shape uses foaf:homePage, which is not a FOAF term."
+Catalog,dct:issued,0..1,dct:issued,0..1,Check,Health-RI: must be a full timestamp (YYYY-MM-DDThh:mm:ss + timezone). Check existing values: the FDP date picker may have stored dates without a time.
+Catalog,dct:modified,0..1,dct:modified,0..1,Check,Health-RI: must be a full timestamp (YYYY-MM-DDThh:mm:ss + timezone). Check existing values (see dct:issued).
+Catalog,dcat:contactPoint,1..1,dcat:contactPoint,1..1,OK,"Value must conform to Health-RI's KindShape (see ""Contact point"")."
+Catalog,dcat:themeTaxonomy,0..*,dcat:themeTaxonomy,0..*,OK,
+Catalog,dct:description,1..1,dct:description,1..*,OK,ERDERA allows only one value.
+Catalog,dct:language,1..1,dct:language,0..*,OK,ERDERA allows only one value.
+Catalog,dct:license,1..1,dct:license,0..1,OK,
+Catalog,dct:publisher,1..1,dct:publisher,1..1,OK,"Value must conform to Health-RI's AgentShape (see ""Publisher / creator (agent)"")."
+Catalog,dct:title,1..1,dct:title,1..*,OK,ERDERA allows only one value.
+Catalog,dcat:keyword,1..*,—,—,ERDERA only,Health-RI has no keyword on Catalog.
+Catalog,dcat:landingPage,0..1,—,—,ERDERA only,
+Catalog,dcat:theme,1..*,—,—,ERDERA only,Health-RI has no theme on Catalog (only dcat:themeTaxonomy).
+Catalog,dcat:version,0..1,—,—,ERDERA only,
+Catalog,dct:accessRights,0..1,—,—,ERDERA only,
+Catalog,dct:identifier,0..1,—,—,ERDERA only,
+Catalog,ejp:vpConnection,0..1,—,—,ERDERA only,ERDERA allows only: https://w3id.org/ejp-rd/vocabulary#VPDiscoverable. Needed by the EJP/ERDERA Virtual Platform; keep as an ERDERA extension (§3).
+Catalog,foaf:logo,0..1,—,—,ERDERA only,
+Catalog,odrl:hasPolicy,0..1,—,—,ERDERA only,
+Catalog,—,—,dcat:catalog,0..*,Optional (new),
+Catalog,—,—,dcat:dataset,0..*,Optional (new),Child link written by the FDP.
+Catalog,—,—,dcat:service,0..*,Optional (new),Child link written by the FDP; ERDERA already links its top-level Data Service this way.
+Catalog,—,—,dcatap:applicableLegislation,0..*,Optional (new),
+Catalog,—,—,dct:creator,0..*,Optional (new),"Value must conform to Health-RI's AgentShape (see ""Publisher / creator (agent)"")."
+Catalog,—,—,dct:hasPart,0..*,Optional (new),"Child link written by the FDP; ERDERA already links Biobank, Patient Registry and Guideline this way."
+Catalog,—,—,dct:rights,0..1,Optional (new),
+Catalog,—,—,dct:spatial,0..*,Optional (new),
+Catalog,—,—,dct:temporal,0..*,Optional (new),Value must conform to Health-RI's PeriodOfTimeShape.
+Dataset,dct:accessRights,0..1,dct:accessRights,1..1,Ask owners,"Controlled vocabulary: PUBLIC, RESTRICTED, NON_PUBLIC. ERDERA's form suggests an EJP licence URL here, which is not in the list, so existing values cannot be reused."
+Dataset,—,—,dct:creator,1..*,Ask owners,"Value must conform to Health-RI's AgentShape (see ""Publisher / creator (agent)""). New in Health-RI. Owners could agree to reuse the publisher, but the agent then still needs an email and identifier (see Publisher / creator)."
+Dataset,—,—,dcatap:applicableLegislation,1..*,Script,Could default to the EHDS Regulation's ELI for every ERDERA Dataset (needs sign-off). The mapping CSV notes that Health-RI v2 requires the EHDS ELI to be included.
+Dataset,dct:identifier,0..1,dct:identifier,1..1,Script,"Could default to the record's own IRI, or keep an existing ERDERA identifier where one exists."
+Dataset,hdcap-eu:healthCategory,1..*,—,—,Fix ERDERA,"Wrong namespace (see healthdcatap:healthTheme), so this is not HealthDCAT-AP's healthCategory, and its fixed value RareDiseaseData does not exist in the EHDS Art. 51 Health Categories vocabulary (17 terms; none is rare disease). Health-RI v2.1.0 has no healthCategory at all, although R7 makes it 1..*. FIXED for new installs (2026-12-02): healthdcatap:healthCategory, optional on Dataset (from the 17 terms), mandatory on Biobank and Patient Registry (owner chooses, e.g. EINS / MRMR)."
+Dataset,hdcap-eu:healthTheme,1..*,healthdcatap:healthTheme,0..*,Fix ERDERA,"Wrong namespace in ERDERA: dataset.shacl binds healthdcatap: to http://data.europa.eu/healthdcat-ap#, but HealthDCAT-AP R7 and Health-RI use http://healthdataportal.eu/ns/health#. So ERDERA's property is not this one. Fix dataset.shacl; rename the predicate in existing records (scriptable). ERDERA fixes the value to Wikidata Q55789681 (rare disease); Health-RI's usage notes also reference Wikidata. FIXED for new installs (2026-12-02): correct namespace; optional on Dataset, mandatory (with Q55789681) on Biobank and Patient Registry."
+Dataset,dct:issued,0..1,dct:issued,0..1,Check,Health-RI: must be a full timestamp (YYYY-MM-DDThh:mm:ss + timezone). Check existing values: the FDP date picker may have stored dates without a time.
+Dataset,dct:modified,0..1,dct:modified,0..1,Check,Health-RI: must be a full timestamp (YYYY-MM-DDThh:mm:ss + timezone). Check existing values (see dct:issued).
+Dataset,dcat:contactPoint,1..1,dcat:contactPoint,1..1,OK,"Value must conform to Health-RI's KindShape (see ""Contact point"")."
+Dataset,dcat:keyword,1..*,dcat:keyword,1..*,OK,
+Dataset,dcat:landingPage,0..1,dcat:landingPage,0..*,OK,ERDERA allows only one value.
+Dataset,dcat:theme,1..*,dcat:theme,1..*,OK,
+Dataset,dcat:version,0..1,dcat:version,0..1,OK,
+Dataset,dct:description,1..1,dct:description,1..*,OK,ERDERA allows only one value.
+Dataset,dct:language,1..1,dct:language,0..*,OK,ERDERA allows only one value.
+Dataset,dct:publisher,1..1,dct:publisher,1..1,OK,"Value must conform to Health-RI's AgentShape (see ""Publisher / creator (agent)"")."
+Dataset,dct:spatial,1..*,dct:spatial,0..*,OK,ERDERA fixes the value to <http://data.europa.eu/nuts/code/EU>. Fixed value is fine for Health-RI. New installs (2026-12-02): optional on Dataset; EU required only on Biobank and Patient Registry.
+Dataset,dct:title,1..1,dct:title,1..*,OK,ERDERA allows only one value.
+Dataset,dpv:hasPersonalData,1..*,dpv:hasPersonalData,0..*,OK,ERDERA fixes the value to dpv:HealthData. Fixed value is fine for Health-RI. New installs (2026-12-02): optional on Dataset; HealthData required only on Biobank and Patient Registry.
+Dataset,dct:license,1..1,—,—,ERDERA only,"Health-RI puts the licence on Distribution (1..1), not on Dataset."
+Dataset,ejp:vpConnection,0..1,—,—,ERDERA only,ERDERA allows only: https://w3id.org/ejp-rd/vocabulary#VPDiscoverable. Needed by the EJP/ERDERA Virtual Platform; keep as an ERDERA extension (§3).
+Dataset,foaf:logo,0..1,—,—,ERDERA only,
+Dataset,odrl:hasPolicy,0..1,—,—,ERDERA only,
+Dataset,—,—,adms:identifier,0..*,Optional (new),Value must conform to Health-RI's IdentifierShape.
+Dataset,—,—,adms:sample,0..*,Optional (new),Health-RI 'Sample Distribution' child resource.
+Dataset,—,—,adms:status,0..1,Optional (new),
+Dataset,—,—,adms:versionNotes,0..*,Optional (new),
+Dataset,—,—,dcat:distribution,0..*,Optional (new),Child link written by the FDP.
+Dataset,—,—,dcat:hasVersion,0..*,Optional (new),
+Dataset,—,—,dcat:inSeries,0..*,Optional (new),Health-RI 'Dataset Series' child resource.
+Dataset,—,—,dcat:qualifiedRelation,0..*,Optional (new),Value must conform to Health-RI's RelationshipShape.
+Dataset,—,—,dcat:temporalResolution,0..1,Optional (new),
+Dataset,—,—,dct:accrualPeriodicity,0..1,Optional (new),
+Dataset,—,—,dct:alternative,0..*,Optional (new),
+Dataset,—,—,dct:conformsTo,0..*,Optional (new),
+Dataset,—,—,dct:isReferencedBy,0..*,Optional (new),
+Dataset,—,—,dct:provenance,0..*,Optional (new),Value must conform to Health-RI's ProvenanceStatementShape.
+Dataset,—,—,dct:source,0..*,Optional (new),
+Dataset,—,—,dct:temporal,0..*,Optional (new),Value must conform to Health-RI's PeriodOfTimeShape.
+Dataset,—,—,dct:type,0..*,Optional (new),
+Dataset,—,—,dpv:hasLegalBasis,0..*,Optional (new),
+Dataset,—,—,dpv:hasPurpose,0..*,Optional (new),
+Dataset,—,—,dqv:hasQualityAnnotation,0..*,Optional (new),Value must conform to Health-RI's QualityCertificateShape.
+Dataset,—,—,edam:has_topic,0..*,Optional (new),
+Dataset,—,—,foaf:page,0..*,Optional (new),
+Dataset,—,—,healthdcatap:analytics,0..*,Optional (new),Health-RI 'Analytics Distribution' child resource.
+Dataset,—,—,healthdcatap:hasCodeValues,0..*,Optional (new),
+Dataset,—,—,healthdcatap:hasCodingSystem,0..*,Optional (new),
+Dataset,—,—,healthdcatap:hasVariables,0..*,Optional (new),Health-RI 'Variable' (Table Group) child resource.
+Dataset,—,—,healthdcatap:maxTypicalAge,0..1,Optional (new),
+Dataset,—,—,healthdcatap:minTypicalAge,0..1,Optional (new),
+Dataset,—,—,healthdcatap:numberOfRecords,0..1,Optional (new),
+Dataset,—,—,healthdcatap:numberOfUniqueIndividuals,0..1,Optional (new),
+Dataset,—,—,healthdcatap:populationCoverage,0..*,Optional (new),"ERDERA Biobank and Patient Registry use ejp:populationCoverage (National, International, Regional, European); mappable by script if they become Datasets (§2.1)."
+Dataset,—,—,healthdcatap:retentionPeriod,0..1,Optional (new),Value must conform to Health-RI's PeriodOfTimeShape.
+Dataset,—,—,hri:anatomicalLocationCovered,0..*,Optional (new),Health-RI: IRI must be SNOMED CT.
+Dataset,—,—,hri:healthConditionOfInterest,0..*,Optional (new),"Health-RI: IRI must be SNOMED CT, ICD-10, ICD-11 or ORPHA."
+Dataset,—,—,prov:qualifiedAttribution,0..*,Optional (new),Value must conform to Health-RI's AttributionShape.
+Dataset,—,—,prov:wasGeneratedBy,0..*,Optional (new),Value must conform to Health-RI's ActivityShape.
+Dataset,—,—,schema:measurementTechnique,0..*,Optional (new),
+Data Service,dcat:endpointDescription,0..1,dcat:endpointDescription,1..1,Ask owners,For example an OpenAPI document or a SPARQL service description.
+Data Service,dcat:endpointURL,0..1,dcat:endpointURL,1..1,Ask owners,Mandatory in EJP-RD v1.0 too; ERDERA made it optional.
+Data Service,dct:accessRights,0..1,dct:accessRights,1..1,Ask owners,Any IRI (Health-RI removed the fixed list for Data Services in v2.1.0).
+Data Service,dct:identifier,0..1,dct:identifier,1..1,Script,Could default to the record's own IRI.
+Data Service,dct:modified,0..1,dct:modified,0..1,Check,Health-RI: must be a full timestamp (YYYY-MM-DDThh:mm:ss + timezone). Check existing values: the FDP date picker may have stored dates without a time.
+Data Service,dcat:contactPoint,1..1,dcat:contactPoint,1..1,OK,"Value must conform to Health-RI's KindShape (see ""Contact point"")."
+Data Service,dcat:keyword,1..*,dcat:keyword,0..*,OK,
+Data Service,dcat:landingPage,0..1,dcat:landingPage,0..*,OK,ERDERA allows only one value.
+Data Service,dcat:servesDataset,0..1,dcat:servesDataset,0..*,OK,ERDERA allows only one value.
+Data Service,dcat:theme,1..*,dcat:theme,1..*,OK,
+Data Service,dct:description,1..1,dct:description,1..*,OK,ERDERA allows only one value.
+Data Service,dct:language,1..1,dct:language,0..*,OK,ERDERA allows only one value.
+Data Service,dct:license,1..1,dct:license,1..1,OK,
+Data Service,dct:publisher,1..1,dct:publisher,1..1,OK,"Value must conform to Health-RI's AgentShape (see ""Publisher / creator (agent)"")."
+Data Service,dct:title,1..1,dct:title,1..*,OK,ERDERA allows only one value.
+Data Service,dcat:version,0..1,—,—,ERDERA only,
+Data Service,dct:issued,0..1,—,—,ERDERA only,
+Data Service,dct:type,0..*,—,—,ERDERA only,Not in Health-RI's Data Service shape.
+Data Service,ejp:vpConnection,0..1,—,—,ERDERA only,ERDERA allows only: https://w3id.org/ejp-rd/vocabulary#VPDiscoverable. Needed by the EJP/ERDERA Virtual Platform; keep as an ERDERA extension (§3).
+Data Service,foaf:logo,0..1,—,—,ERDERA only,
+Data Service,odrl:hasPolicy,0..1,—,—,ERDERA only,
+Data Service,—,—,adms:identifier,0..*,Optional (new),Value must conform to Health-RI's IdentifierShape.
+Data Service,—,—,dcatap:applicableLegislation,0..*,Optional (new),
+Data Service,—,—,dcatap:hvdCategory,0..*,Optional (new),
+Data Service,—,—,dct:conformsTo,0..*,Optional (new),
+Data Service,—,—,dct:creator,0..*,Optional (new),"Value must conform to Health-RI's AgentShape (see ""Publisher / creator (agent)"")."
+Data Service,—,—,dct:format,0..*,Optional (new),
+Data Service,—,—,dct:rights,0..*,Optional (new),
+Distribution,dcat:accessURL,0..1,dcat:accessURL,1..1,Ask owners,"Only for Distributions that lack one; existing FDPs never required it. Decision (2026-12-02): distribution.shacl keeps 1..* (more than Health-RI's maximum of 1) because a fail-over access URL is a natural thing to provide. A Distribution with two access URLs would fail Health-RI's maxCount, so this is a deliberate, known difference. New installs (distribution.shacl, 2026-12-01): 1..*."
+Distribution,dcat:byteSize,0..1,dcat:byteSize,0..1,Script,"Range differs: ERDERA literal, Health-RI xsd:nonNegativeInteger. Retype existing values as xsd:nonNegativeInteger (check they are plain numbers). New installs (distribution.shacl, 2026-12-01): 1..1."
+Distribution,dcat:mediaType,1..1,dcat:mediaType,0..1,Script,"Range differs: ERDERA literal, Health-RI IRI. Existing values are text; map to IANA media-type IRIs with a lookup table. New installs (distribution.shacl, 2026-12-01): 0..1."
+Distribution,dcat:format,0..1,dct:format,0..1,Script,"Same role, different predicate: rename dcat:format → dct:format. Range differs: ERDERA literal, Health-RI IRI. Existing FDPs store this as text under the stock FDP's dcat:format (not a DCAT term). Map to EU file-type authority IRIs with a lookup table. distribution.shacl (new installs) already uses dct:format."
+Distribution,dct:issued,0..1,dct:issued,0..1,Check,Health-RI: must be a full timestamp (YYYY-MM-DDThh:mm:ss + timezone). Check existing values: the FDP date picker may have stored dates without a time.
+Distribution,dct:modified,0..1,dct:modified,0..1,Check,Health-RI: must be a full timestamp (YYYY-MM-DDThh:mm:ss + timezone). Check existing values (see dct:issued).
+Distribution,dcat:downloadURL,0..1,dcat:downloadURL,0..1,OK,"New installs (distribution.shacl, 2026-12-01): 0..*."
+Distribution,dct:description,1..1,dct:description,0..*,OK,"Optional in both for new installs; the ERDERA Benchmarking Algorithm treats a missing Distribution description as an accepted special case. ERDERA allows only one value. New installs (distribution.shacl, 2026-12-01): 0..1."
+Distribution,dct:language,1..1,dct:language,0..*,OK,ERDERA allows only one value.
+Distribution,dct:license,1..1,dct:license,1..1,OK,
+Distribution,dct:title,1..1,dct:title,1..*,OK,ERDERA allows only one value.
+Distribution,dcat:contactPoint,1..1,—,—,ERDERA only,Present on existing FDPs only because Distribution inherits the ERDERA Resource there; not in distribution.shacl (new installs).
+Distribution,dcat:keyword,1..*,—,—,ERDERA only,Present on existing FDPs only because Distribution inherits the ERDERA Resource there; not in distribution.shacl (new installs).
+Distribution,dcat:landingPage,0..1,—,—,ERDERA only,Present on existing FDPs only because Distribution inherits the ERDERA Resource there; not in distribution.shacl (new installs).
+Distribution,dcat:theme,1..*,—,—,ERDERA only,Present on existing FDPs only because Distribution inherits the ERDERA Resource there; not in distribution.shacl (new installs).
+Distribution,dcat:version,0..1,—,—,ERDERA only,Present on existing FDPs only because Distribution inherits the ERDERA Resource there; not in distribution.shacl (new installs).
+Distribution,dct:accessRights,0..1,—,—,ERDERA only,
+Distribution,dct:identifier,0..1,—,—,ERDERA only,Present on existing FDPs only because Distribution inherits the ERDERA Resource there; not in distribution.shacl (new installs).
+Distribution,dct:publisher,1..1,—,—,ERDERA only,Present on existing FDPs only because Distribution inherits the ERDERA Resource there; not in distribution.shacl (new installs).
+Distribution,ejp:vpConnection,0..1,—,—,ERDERA only,ERDERA allows only: https://w3id.org/ejp-rd/vocabulary#VPDiscoverable. Kept in distribution.shacl as an ERDERA extension (§3).
+Distribution,foaf:logo,0..1,—,—,ERDERA only,Present on existing FDPs only because Distribution inherits the ERDERA Resource there; not in distribution.shacl (new installs).
+Distribution,odrl:hasPolicy,0..1,—,—,ERDERA only,
+Distribution,—,—,adms:status,0..1,Optional (new),"Controlled vocabulary: COMPLETED, DEVELOP, WITHDRAWN, PLANNED, ARCHIVE, ONGOING, REQUIRED, OP_DATPRO, DEPRECATED."
+Distribution,—,—,dcat:accessService,0..1,Optional (new),ERDERA already links its Data Service this way (FDP child relation).
+Distribution,—,—,dcat:compressFormat,0..1,Optional (new),
+Distribution,—,—,dcat:packageFormat,0..1,Optional (new),
+Distribution,—,—,dcat:temporalResolution,0..1,Optional (new),
+Distribution,—,—,dcatap:applicableLegislation,0..*,Optional (new),
+Distribution,—,—,dcatap:availability,0..1,Optional (new),
+Distribution,—,—,dct:conformsTo,0..*,Optional (new),
+Distribution,—,—,dct:rights,0..1,Optional (new),
+Distribution,—,—,foaf:page,0..*,Optional (new),
+Distribution,—,—,healthdcatap:retentionPeriod,0..1,Optional (new),Value must conform to Health-RI's PeriodOfTimeShape.
+Distribution,—,—,spdx:checksum,0..1,Optional (new),Value must conform to Health-RI's ChecksumShape.
+Publisher / creator (agent),—,—,dct:identifier,1..*,Ask owners,For example a ROR ID for organisations.
+Publisher / creator (agent),—,—,foaf:mbox,1..1,Ask owners,Health-RI: must be a mailto: IRI. ERDERA collects no email for publishers.
+Publisher / creator (agent),dcat:landingPage,1..1,foaf:homepage,1..1,Script,"Same role, different predicate: rename dcat:landingPage → foaf:homepage. Copy ERDERA's Organisation dcat:landingPage."
+Publisher / creator (agent),foaf:name,1..1,foaf:name,1..*,OK,ERDERA allows only one value.
+Publisher / creator (agent),dct:description,1..1,—,—,ERDERA only,Health-RI's agent has no description; healthdcatap:publishernote is the nearest field.
+Publisher / creator (agent),foaf:logo,0..1,—,—,ERDERA only,
+Publisher / creator (agent),—,—,dct:spatial,0..*,Optional (new),
+Publisher / creator (agent),—,—,dct:type,0..1,Optional (new),
+Publisher / creator (agent),—,—,healthdcatap:publishernote,0..1,Optional (new),
+Publisher / creator (agent),—,—,healthdcatap:publishertype,0..1,Optional (new),
+Contact point,—,—,vcard:hasEmail,1..1,Ask owners,"Health-RI: must be a mailto: IRI. ERDERA's contact point has only a URL. This is needed for every Catalog, Dataset and Data Service."
+Contact point,vcard:url,1..1,vcard:hasURL,0..*,Script,"Same role, different predicate: rename vcard:url → vcard:hasURL. Rename only."
+Contact point,—,—,vcard:fn,0..1,Optional (new),

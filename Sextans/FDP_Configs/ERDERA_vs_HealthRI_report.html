@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ERDERA vs Health-RI</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f6f7f9;
+    --text: #1d2330;
+    --muted: #5b6473;
+    --border: #d9dde4;
+    --accent: #2f5fa8;
+    --accent-soft: #e8eef8;
+    --warn: #8a5a00;
+    --warn-soft: #fdf3df;
+    --code-bg: #eef0f4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15181e;
+      --surface: #1d2129;
+      --text: #e3e6ec;
+      --muted: #9aa3b2;
+      --border: #333a46;
+      --accent: #8fb3ec;
+      --accent-soft: #1f2a3d;
+      --warn: #f0c46b;
+      --warn-soft: #2e2615;
+      --code-bg: #262b35;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #15181e;
+    --surface: #1d2129;
+    --text: #e3e6ec;
+    --muted: #9aa3b2;
+    --border: #333a46;
+    --accent: #8fb3ec;
+    --accent-soft: #1f2a3d;
+    --warn: #f0c46b;
+    --warn-soft: #2e2615;
+    --code-bg: #262b35;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  main { max-width: 1100px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 1.9rem; line-height: 1.25; margin: 0 0 8px; }
+  h2 { font-size: 1.35rem; margin: 48px 0 12px; padding-top: 16px; border-top: 1px solid var(--border); }
+  h3 { font-size: 1.1rem; margin: 28px 0 8px; }
+  p, ul, ol { margin: 0 0 14px; }
+  li { margin-bottom: 6px; }
+  a { color: var(--accent); }
+  code {
+    font: 0.88em/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: var(--code-bg);
+    padding: 1px 5px;
+    border-radius: 4px;
+    overflow-wrap: anywhere;
+  }
+  .subtitle { color: var(--muted); margin-bottom: 24px; }
+  .callout {
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    padding: 12px 16px;
+    border-radius: 4px;
+    margin: 16px 0;
+  }
+  .callout.warn { background: var(--warn-soft); border-left-color: var(--warn); }
+  .callout p:last-child, .callout ul:last-child { margin-bottom: 0; }
+  .sides { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; margin: 16px 0; }
+  @media (max-width: 640px) { .sides { grid-template-columns: 1fr; } }
+  .side { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 14px 16px; }
+  .side h3 { margin-top: 0; }
+  .side p:last-child { margin-bottom: 0; }
+  .table-wrap { overflow-x: auto; margin: 12px 0 18px; border: 1px solid var(--border); border-radius: 6px; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  th { background: var(--surface); font-weight: 600; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .em { font-weight: 600; }
+  footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.9rem; }
+  @media print {
+    main { max-width: none; padding: 0; }
+    h2 { break-after: avoid; }
+    .table-wrap { overflow: visible; border: none; }
+    tr { break-inside: avoid; }
+  }
+  .props td:nth-child(1) { white-space: nowrap; color: var(--muted); }
+  .props td:nth-child(3), .props td:nth-child(5) { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .props td:nth-child(6) { min-width: 280px; }
+  .tag { display: inline-block; font-size: 0.78rem; font-weight: 600; padding: 1px 7px; border-radius: 10px; margin-right: 4px; white-space: nowrap; border: 1px solid var(--border); background: var(--surface); }
+  .tag-ask { background: #fbe3e1; color: #8c1d14; border-color: #f0b8b2; }
+  .tag-fix { background: #f6e1f5; color: #7a1f74; border-color: #e3b5e0; }
+  .tag-script { background: #e6eefb; color: #1f4f9a; border-color: #b9cdf0; }
+  .tag-check { background: #fdf3df; color: #7a5200; border-color: #efd59c; }
+  .tag-ok { background: #e3f4e6; color: #1d6b2c; border-color: #b4dfbd; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .tag-ask { background: #3a1c1a; color: #f3aaa2; border-color: #6b302b; }
+    :root:not([data-theme="light"]) .tag-fix { background: #351a33; color: #e6a6e1; border-color: #64305f; }
+    :root:not([data-theme="light"]) .tag-script { background: #1b2840; color: #a9c4f2; border-color: #33497a; }
+    :root:not([data-theme="light"]) .tag-check { background: #33290f; color: #f0cf85; border-color: #64511d; }
+    :root:not([data-theme="light"]) .tag-ok { background: #17301c; color: #9fdcab; border-color: #2c5a36; }
+  }
+  :root[data-theme="dark"] .tag-ask { background: #3a1c1a; color: #f3aaa2; border-color: #6b302b; }
+  :root[data-theme="dark"] .tag-fix { background: #351a33; color: #e6a6e1; border-color: #64305f; }
+  :root[data-theme="dark"] .tag-script { background: #1b2840; color: #a9c4f2; border-color: #33497a; }
+  :root[data-theme="dark"] .tag-check { background: #33290f; color: #f0cf85; border-color: #64511d; }
+  :root[data-theme="dark"] .tag-ok { background: #17301c; color: #9fdcab; border-color: #2c5a36; }
+</style>
+</head>
+<body>
+<main>
+<h1>Existing ERDERA FDPs vs. Health-RI v2.1.0 — Migration Impact Report</h1>
+<p><strong>Purpose:</strong> Health-RI's Core metadata schema is much closer to HealthDCAT-AP than ERDERA's, which makes it a good intermediate target. This report estimates how far <strong>existing ERDERA FDPs</strong> are from it, and how disruptive migrating them would be.</p>
+<p>The two sides compared are:</p>
+<ul><li><strong>ERDERA (existing FDPs)</strong> — what an ERDERA FDP configured <strong>before</strong> the 2026-12-01 script fix enforces, since those are the records that would be migrated. Every schema inherits the ERDERA Resource shape (<code>resource.shacl</code>), Distribution included. Catalog and Distribution use the stock FDP shapes. See §2 of <code>EJP_ERDERA_Shipped_vs_Declared_report.md</code>. Where new installs differ, the notes say so.</li><li><strong>Health-RI v2.1.0</strong> — the Health-RI Core metadata schema's FAIR Data Point SHACL bundles and their FDP wiring (<code>Properties.yaml</code>). A local copy is in <code>HealthRI/</code> (upstream commit <code>c61ccb2</code>; see <code>HealthRI/PROVENANCE.md</code>). Health-RI's separate <code>ValidationShape/</code> files were not used.</li></ul>
+<p>The property table (§5) was generated from the SHACL files themselves and matches properties on their <strong>full IRIs</strong>. Its companion file is <code>ERDERA_vs_HealthRI_comparison.csv</code> in this folder.</p>
+<h2>1. Bottom line</h2>
+<p><strong>Migration is mostly additive, not destructive.</strong></p>
+<ul><li><strong>No stored record changes when the schemas change.</strong> The FDP checks a record against its schema only when the record is saved (<code>AbstractMetadataService.update</code>: validate, then delete the old record and save what the client sent). A record that doesn't meet Health-RI keeps working until someone edits it. At that point the edit form requires the missing Health-RI fields.</li><li><strong>Nothing ERDERA records already contain is rejected by Health-RI.</strong> None of Health-RI's shapes are closed, so ERDERA-only properties (the VP flag, logo, ODRL policy, the fixed HealthDCAT values) don't make a record invalid. One caveat applies to editing (§3.2).</li><li><strong>The real cost is information our FDPs never collected.</strong> Chiefly that's email addresses and identifiers for publishers and contact points, plus a few per-record choices (§2.2).</li><li><strong>One structural decision came first:</strong> whether Biobank, Patient Registry and Guideline records become Health-RI Datasets. It is decided for new installs (§2.1).</li><li><strong>A bug turned up along the way:</strong> ERDERA's <code>healthTheme</code> and <code>healthCategory</code> use the wrong namespace (§4.1). This is fixed for new installs as of 2026-12-02.</li></ul>
+<p>Rows per migration-impact category (main record types and their agent/contact sub-records; Biobank, Patient Registry and Guideline are covered in §2.1):</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Datatype</th><th>Ask owners</th><th>Script</th><th>Fix ERDERA</th><th>Check</th><th>OK</th><th>ERDERA only</th><th>Optional (new)</th></tr></thead><tbody>
+<tr><td>Catalog</td><td class="num">·</td><td class="num">1</td><td class="num">·</td><td class="num">2</td><td class="num">7</td><td class="num">9</td><td class="num">9</td></tr>
+<tr><td>Dataset</td><td class="num">2</td><td class="num">2</td><td class="num">2</td><td class="num">2</td><td class="num">11</td><td class="num">4</td><td class="num">37</td></tr>
+<tr><td>Data Service</td><td class="num">3</td><td class="num">1</td><td class="num">·</td><td class="num">1</td><td class="num">10</td><td class="num">6</td><td class="num">7</td></tr>
+<tr><td>Distribution</td><td class="num">1</td><td class="num">3</td><td class="num">·</td><td class="num">2</td><td class="num">5</td><td class="num">11</td><td class="num">12</td></tr>
+<tr><td>Publisher / creator (agent)</td><td class="num">2</td><td class="num">1</td><td class="num">·</td><td class="num">·</td><td class="num">1</td><td class="num">2</td><td class="num">4</td></tr>
+<tr><td>Contact point</td><td class="num">1</td><td class="num">1</td><td class="num">·</td><td class="num">·</td><td class="num">·</td><td class="num">·</td><td class="num">1</td></tr>
+</tbody></table></div>
+<p>Impact categories:</p>
+<ul><li><strong>Ask owners</strong> — Health-RI requires information existing records may lack, and it cannot be derived. A user will be asked for it on the first edit, unless we collect it beforehand.</li><li><strong>Script</strong> — can be filled or converted automatically, given a default or lookup table that someone signs off.</li><li><strong>Fix ERDERA</strong> — a defect in ERDERA's own shapes.</li><li><strong>Check</strong> — probably fine, but needs checking against real data.</li><li><strong>OK</strong> — existing ERDERA values already satisfy Health-RI.</li><li><strong>ERDERA only</strong> — not in Health-RI. It stays valid (open shapes), but see §3.2.</li><li><strong>Optional (new)</strong> — optional in Health-RI and absent from ERDERA. Nothing to do; the edit form simply offers more fields.</li></ul>
+<h2>2. What migration would involve</h2>
+<h3>2.1 The structural decision: Biobank, Patient Registry, Guideline</h3>
+<p>The FDP types each record with its own schema's target classes plus those of its parent schemas. An ERDERA Biobank record is therefore <code>ejp:Biobank</code> + <code>dcat:Resource</code> (and likewise for Patient Registry and Guideline), and <strong>never <code>dcat:Dataset</code></strong>. Health-RI has no class for any of these.</p>
+<div class="table-wrap"><table><thead><tr><th>ERDERA record type</th><th>Properties</th><th>Health-RI equivalent</th></tr></thead><tbody>
+<tr><td>Biobank, Patient Registry</td><td>the ERDERA Resource properties + <code>ejp:populationCoverage</code> (0..*; one of National, International, Regional, European)</td><td>none; a Health-RI Dataset has <code>healthdcatap:populationCoverage</code> (0..*, literal)</td></tr>
+<tr><td>Guideline</td><td>the ERDERA Resource properties only</td><td>none</td></tr></tbody></table></div>
+<p>The options are:</p>
+<ul><li><strong>Keep them as ERDERA-only record types.</strong> Health-RI's shapes don't apply to them, and a Health-RI harvester would probably not recognise them as datasets.</li><li><strong>Add <code>dcat:Dataset</code> to their target classes.</strong> They would then have to pass Health-RI's Dataset shape, which means the same work as the Dataset rows in §5. <code>ejp:populationCoverage</code> could be mapped by script to <code>healthdcatap:populationCoverage</code>. Whether a Guideline counts as a Dataset is debatable.</li></ul>
+<p><strong>Decision (2026-12-02), applied for new installs:</strong> the Biobank and Patient Registry schemas now <strong>extend the Dataset schema</strong> (<code>do_erdera_configuration.rb</code>). Their records are typed <code>ejp:Biobank</code>/<code>ejp:PatientRegistry</code> + <code>dcat:Dataset</code> + <code>dcat:Resource</code>, and their edit forms show the Dataset fields. Guideline stays a Resource. Not every ERDERA Dataset is health data (UniProt is joining as a partner), so health category, health theme, spatial coverage and personal data are now <strong>optional on Dataset</strong>. They are <strong>mandatory on Biobank and Patient Registry</strong>, through constraint-only property shapes in <code>biobank.shacl</code> and <code>patient-registry.shacl</code>. Those shapes have no <code>dash:editor</code>, so the FDP server enforces them but the web form shows each field only once. A test with pySHACL against all ERDERA shapes behaved as intended. Existing FDPs pick up the new typing only through a schema update, and each record only when it is next saved. The Catalog now links Biobanks and Patient Registries with <code>dcat:dataset</code> (DCAT, HealthDCAT-AP and Health-RI harvesters expect it) instead of <code>dct:hasPart</code>; Guidelines keep <code>dct:hasPart</code>. Like any Dataset, Biobanks and Patient Registries can now hold Distributions, linked with <code>dcat:distribution</code>. All of this was checked end-to-end on a sandbox ERDERA FDP, including creating a Biobank through the web form.</p>
+<p><strong>FDP bug found on the sandbox: Catalogs that can't be deleted.</strong> When a Catalog is deleted, the FDP deletes its children by link predicate only. If several child types share a predicate, as Dataset, Biobank and Patient Registry share <code>dcat:dataset</code> (and Biobank, Guideline and Patient Registry shared <code>dct:hasPart</code> on existing FDPs), the same child is reached more than once. The second attempt fails with 404, the delete stops partway, and the Catalog can never be deleted afterwards. This affects existing ERDERA FDPs too, for any Catalog containing a Biobank, Patient Registry or Guideline. It is still present in upstream FAIRDataPoint. A fix (each child deleted once, with its own resource definition; links to children that no longer exist skipped) is in the <code>markwilkinson/FAIRDataPoint</code> fork and offered upstream as a pull request. On the sandbox, running the fork rebuilt on the latest upstream code, it deleted the Catalogs that the old version had left stuck, and whole-Catalog deletes removed all children and their Distributions.</p>
+<p><strong>FDP web client limitations seen in the sandbox:</strong> the client lower-cases field labels after the first letter, so example IRIs must go in <code>sh:description</code>, never in <code>sh:name</code>; it shows the bare constraint IRI instead of <code>sh:message</code>; and fields made mandatory only by a subclass shape (e.g. Biobank) get no red star, although the error appears as soon as the field is touched.</p>
+<h3>2.2 What a user will be asked for on first edit</h3>
+<p>These are the "Ask owners" rows, grouped by record type.</p>
+<div class="table-wrap"><table><thead><tr><th>Record type</th><th>Information Health-RI requires that ERDERA does not (or not as mandatory)</th></tr></thead><tbody>
+<tr><td>Catalog, Dataset, Data Service</td><td>contact point <strong>email</strong> (<code>vcard:hasEmail</code>, a <code>mailto:</code> IRI); ERDERA's contact point has only a URL</td></tr>
+<tr><td>Catalog, Dataset, Data Service (publisher), Dataset (creator)</td><td>publisher/creator <strong>email</strong> (<code>foaf:mbox</code>) and at least one <strong>identifier</strong> (<code>dct:identifier</code>, e.g. a ROR ID)</td></tr>
+<tr><td>Dataset</td><td><code>dct:creator</code> (new, at least one); <code>dct:accessRights</code>, chosen from PUBLIC / RESTRICTED / NON_PUBLIC</td></tr>
+<tr><td>Data Service</td><td><code>dcat:endpointURL</code>, <code>dcat:endpointDescription</code>, <code>dct:accessRights</code> (any IRI)</td></tr>
+<tr><td>Distribution</td><td><code>dcat:accessURL</code>, where missing</td></tr></tbody></table></div>
+<p><strong>Assumption to check:</strong> within one FDP, the publisher and contact point are probably the same for most records. If so, the agent and contact details could be collected <strong>once per FDP</strong> and written into every record by script. Only the per-record items (Dataset creator and access rights, Data Service endpoints, missing access URLs) would then reach individual editors. That would shrink the burden considerably.</p>
+<h3>2.3 What a script can do, given a sign-off</h3>
+<ul><li><code>dcatap:applicableLegislation</code> (Dataset, 1..*): a default for every ERDERA Dataset, e.g. the EHDS Regulation's ELI.</li><li><code>dct:identifier</code> (Dataset, Data Service, 1..1): the record's own IRI, or an existing identifier.</li><li>Predicate renames: Catalog <code>foaf:homePage</code> → <code>foaf:homepage</code>; contact <code>vcard:url</code> → <code>vcard:hasURL</code>; Organisation <code>dcat:landingPage</code> → agent <code>foaf:homepage</code>.</li><li>Distribution conversions: text <code>dcat:format</code> → <code>dct:format</code> (EU file-type IRIs) and text <code>dcat:mediaType</code> → IANA media-type IRIs, each via a lookup table; <code>dcat:byteSize</code> retyped as <code>xsd:nonNegativeInteger</code>.</li><li>ERDERA's wrongly-namespaced <code>healthTheme</code> → <code>healthdcatap:healthTheme</code> (§4.1).</li></ul>
+<h2>3. Before migrating anything: two things to test</h2>
+<h3>3.1 Date values</h3>
+<p>Health-RI requires <code>dct:issued</code> and <code>dct:modified</code> to be full timestamps (<code>YYYY-MM-DDThh:mm:ss</code> plus a timezone). ERDERA's form uses a date-picker editor, which may have stored dates without a time. Existing values need checking.</p>
+<h3>3.2 Whether the FDP editor keeps properties that aren't in the schema</h3>
+<p>When a record is saved, the FDP replaces it with exactly what the client sent. If the web form only sends the fields its schema describes, then switching an FDP to pure Health-RI schemas would <strong>silently drop ERDERA-only properties, including the VP-discoverable flag, the first time each record is edited</strong>. I have not tested this (the FDP web client isn't in this workspace). A test on a sandbox FDP would settle it: add an extra property to a record, edit the record in the UI, and see whether the property survives.</p>
+<h2>4. Recommended target and ERDERA-side fixes</h2>
+<p><strong>Target "Health-RI + ERDERA extensions", not pure Health-RI.</strong> Use Health-RI's bundles as the base and add the properties ERDERA needs to keep, at minimum <code>ejp:vpConnection</code>, for the Virtual Platform. Because Health-RI's shapes are open, records carrying these extensions still validate against Health-RI. This also avoids the risk in §3.2. Health-RI's FDP wiring already matches ERDERA's in two respects: Distribution does not extend Resource, and Data Service hangs under Distribution via <code>dcat:accessService</code>.</p>
+<h3>4.1 Fixed for new installs (2026-12-02): wrong HealthDCAT-AP namespace in <code>dataset.shacl</code></h3>
+<p><code>dataset.shacl</code> binds <code>healthdcatap:</code> to <code>http://data.europa.eu/healthdcat-ap#</code> (shown as <code>hdcap-eu:</code> in §5). HealthDCAT-AP R7 and Health-RI both use <code>http://healthdataportal.eu/ns/health#</code>. So ERDERA's mandatory <code>healthTheme</code> and <code>healthCategory</code> are <strong>not</strong> the HealthDCAT-AP properties, and no HealthDCAT-AP consumer will recognise them. The fixed <code>healthCategory</code> value (<code>http://data.europa.eu/healthdcat-ap/vocabulary#RareDiseaseData</code>) does not exist either. The EHDS Art. 51 Health Categories vocabulary has 17 terms, and none is rare disease; the closest are EINS (biobanks), MRMR (medical registries) and PHDR (population-based registries). HealthDCAT-AP Release 7 points to these terms on an acceptance host that currently returns an empty vocabulary. Release 8 uses the production host <code>https://hdeu-dcat.data.health.europa.eu/resource/authority/healthcategories/</code>, which is what ERDERA now uses. Health-RI v2.1.0 has no <code>healthCategory</code> at all, although R7 makes it 1..*.</p>
+<p>The ERDERA shapes now use the correct namespace (all four files that bind the prefix). Existing records still carry the old predicates and need renaming by script when those FDPs are migrated.</p>
+<h3>4.2 Other alignments for new installs</h3>
+<ul><li><code>distribution.shacl</code>: <strong>decision (2026-12-02): keep <code>dcat:accessURL</code> at 1..*.</strong> A fail-over access URL is a natural thing to provide. Health-RI allows only one, so a Distribution with two access URLs would fail Health-RI validation; this is a deliberate, known difference. Consider making <code>dct:format</code>, <code>dct:rights</code> and <code>dcat:byteSize</code> optional, as in Health-RI. <code>dct:description</code> is already optional (2026-12-01).</li><li>Title and description: ERDERA allows one value; Health-RI allows one per language. Relaxing <code>maxCount 1</code> costs nothing and avoids rejecting multilingual records.</li></ul>
+<h2>5. Property-by-property comparison</h2>
+<p>How to read the table:</p>
+<ul><li><strong>ERDERA cardinality</strong> is what existing FDPs enforce.</li><li><strong>Datatype</strong> is the record type, or the sub-record for the agent and contact-point tables.</li><li>Each note starts with the migration-impact category (§1).</li><li>Prefixes are as usual, plus: <code>hdcap-eu:</code> = <code>http://data.europa.eu/healthdcat-ap#</code> (ERDERA's incorrect namespace); <code>healthdcatap:</code> = <code>http://healthdataportal.eu/ns/health#</code>; <code>hri:</code> = <code>https://w3id.org/health-ri/metadata-vocabulary#</code>; <code>ejp:</code> = <code>https://w3id.org/ejp-rd/vocabulary#</code>; <code>schema:</code> = <code>https://schema.org/</code>.</li></ul>
+<h3>5.1 Catalog</h3>
+<div class="table-wrap"><table class="props">
+<thead><tr><th>Datatype</th><th>ERDERA facet</th><th>Cardinality</th><th>Health-RI facet</th><th>Cardinality</th><th>Notes</th></tr></thead><tbody>
+<tr class="t-script"><td>Catalog</td><td><code>foaf:homePage</code></td><td>0..1</td><td><code>foaf:homepage</code></td><td>0..1</td><td><span class="tag tag-script">Script</span> Same role, different predicate: rename foaf:homePage → foaf:homepage. The stock FDP Catalog shape uses foaf:homePage, which is not a FOAF term.</td></tr>
+<tr class="t-check"><td>Catalog</td><td><code>dct:issued</code></td><td>0..1</td><td><code>dct:issued</code></td><td>0..1</td><td><span class="tag tag-check">Check</span> Health-RI: must be a full timestamp (YYYY-MM-DDThh:mm:ss + timezone). Check existing values: the FDP date picker may have stored dates without a time.</td></tr>
+<tr class="t-check"><td>Catalog</td><td><code>dct:modified</code></td><td>0..1</td><td><code>dct:modified</code></td><td>0..1</td><td><span class="tag tag-check">Check</span> Health-RI: must be a full timestamp (YYYY-MM-DDThh:mm:ss + timezone). Check existing values (see dct:issued).</td></tr>
+<tr class="t-ok"><td>Catalog</td><td><code>dcat:contactPoint</code></td><td>1..1</td><td><code>dcat:contactPoint</code></td><td>1..1</td><td><span class="tag tag-ok">OK</span> Value must conform to Health-RI&#x27;s KindShape (see &quot;Contact point&quot;).</td></tr>
+<tr class="t-ok"><td>Catalog</td><td><code>dcat:themeTaxonomy</code></td><td>0..*</td><td><code>dcat:themeTaxonomy</code></td><td>0..*</td><td><span class="tag tag-ok">OK</span> </td></tr>
+<tr class="t-ok"><td>Catalog</td><td><code>dct:description</code></td><td>1..1</td><td><code>dct:description</code></td><td>1..*</td><td><span class="tag tag-ok">OK</span> ERDERA allows only one value.</td></tr>
+<tr class="t-ok"><td>Catalog</td><td><code>dct:language</code></td><td>1..1</td><td><code>dct:language</code></td><td>0..*</td><td><span class="tag tag-ok">OK</span> ERDERA allows only one value.</td></tr>
+<tr class="t-ok"><td>Catalog</td><td><code>dct:license</code></td><td>1..1</td><td><code>dct:license</code></td><td>0..1</td><td><span class="tag tag-ok">OK</span> </td></tr>
+<tr class="t-ok"><td>Catalog</td><td><code>dct:publisher</code></td><td>1..1</td><td><code>dct:publisher</code></td><td>1..1</td><td><span class="tag tag-ok">OK</span> Value must conform to Health-RI&#x27;s AgentShape (see &quot;Publisher / creator (agent)&quot;).</td></tr>
+<tr class="t-ok"><td>Catalog</td><td><code>dct:title</code></td><td>1..1</td><td><code>dct:title</code></td><td>1..*</td><td><span class="tag tag-ok">OK</span> ERDERA allows only one value.</td></tr>
+<tr class="t-erdera"><td>Catalog</td><td><code>dcat:keyword</code></td><td>1..*</td><td><code>—</code></td><td>—</td><td><span class="tag tag-erdera">ERDERA only</span> Health-RI has no keyword on Catalog.</td></tr>
+<tr class="t-erdera"><td>Catalog</td><td><code>dcat:landingPage</code></td><td>0..1</td><td><code>—</code></td><td>—</td><td><span class="tag tag-erdera">ERDERA only</span> </td></tr>
+<tr class="t-erdera"><td>Catalog</td><td><code>dcat:theme</code></td><td>1..*</td><td><code>—</code></td><td>—</td><td><span class="tag tag-erdera">ERDERA only</span> Health-RI has no theme on Catalog (only dcat:themeTaxonomy).</td></tr>
+<tr class="t-erdera"><td>Catalog</td><td><code>dcat:version</code></td><td>0..1</td><td><code>—</code></td><td>—</td><td><span class="tag tag-erdera">ERDERA only</span> </td></tr>
+<tr class="t-erdera"><td>Catalog</td><td><code>dct:accessRights</code></td><td>0..1</td><td><code>—</code></td><td>—</td><td><span class="tag tag-erdera">ERDERA only</span> </td></tr>
+<tr class="t-erdera"><td>Catalog</td><td><code>dct:identifier</code></td><td>0..1</td><td><code>—</code></td><td>—</td><td><span class="tag tag-erdera">ERDERA only</span> </td></tr>
+<tr class="t-erdera"><td>Catalog</td><td><code>ejp:vpConnection</code></td><td>0..1</td><td><code>—</code></td><td>—</td><td><span class="tag tag-erdera">ERDERA only</span> ERDERA allows only: https://w3id.org/ejp-rd/vocabulary#VPDiscoverable. Needed by the EJP/ERDERA Virtual Platform; keep as an ERDERA extension (§3).</td></tr>
+<tr class="t-erdera"><td>Catalog</td><td><code>foaf:logo</code></td><td>0..1</td><td><code>—</code></td><td>—</td><td><span class="tag tag-erdera">ERDERA only</span> </td></tr>
+<tr class="t-erdera"><td>Catalog</td><td><code>odrl:hasPolicy</code></td><td>0..1</td><td><code>—</code></td><td>—</td><td><span class="tag tag-erdera">ERDERA only</span> </td></tr>
+<tr class="t-optional"><td>Catalog</td><td><code>—</code></td><td>—</td><td><code>dcat:catalog</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> </td></tr>
+<tr class="t-optional"><td>Catalog</td><td><code>—</code></td><td>—</td><td><code>dcat:dataset</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> Child link written by the FDP.</td></tr>
+<tr class="t-optional"><td>Catalog</td><td><code>—</code></td><td>—</td><td><code>dcat:service</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> Child link written by the FDP; ERDERA already links its top-level Data Service this way.</td></tr>
+<tr class="t-optional"><td>Catalog</td><td><code>—</code></td><td>—</td><td><code>dcatap:applicableLegislation</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> </td></tr>
+<tr class="t-optional"><td>Catalog</td><td><code>—</code></td><td>—</td><td><code>dct:creator</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> Value must conform to Health-RI&#x27;s AgentShape (see &quot;Publisher / creator (agent)&quot;).</td></tr>
+<tr class="t-optional"><td>Catalog</td><td><code>—</code></td><td>—</td><td><code>dct:hasPart</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> Child link written by the FDP; ERDERA already links Biobank, Patient Registry and Guideline this way.</td></tr>
+<tr class="t-optional"><td>Catalog</td><td><code>—</code></td><td>—</td><td><code>dct:rights</code></td><td>0..1</td><td><span class="tag tag-optional">Optional (new)</span> </td></tr>
+<tr class="t-optional"><td>Catalog</td><td><code>—</code></td><td>—</td><td><code>dct:spatial</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> </td></tr>
+<tr class="t-optional"><td>Catalog</td><td><code>—</code></td><td>—</td><td><code>dct:temporal</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> Value must conform to Health-RI&#x27;s PeriodOfTimeShape.</td></tr>
+</tbody></table></div>
+<h3>5.2 Dataset</h3>
+<div class="table-wrap"><table class="props">
+<thead><tr><th>Datatype</th><th>ERDERA facet</th><th>Cardinality</th><th>Health-RI facet</th><th>Cardinality</th><th>Notes</th></tr></thead><tbody>
+<tr class="t-ask"><td>Dataset</td><td><code>dct:accessRights</code></td><td>0..1</td><td><code>dct:accessRights</code></td><td>1..1</td><td><span class="tag tag-ask">Ask owners</span> Controlled vocabulary: PUBLIC, RESTRICTED, NON_PUBLIC. ERDERA&#x27;s form suggests an EJP licence URL here, which is not in the list, so existing values cannot be reused.</td></tr>
+<tr class="t-ask"><td>Dataset</td><td><code>—</code></td><td>—</td><td><code>dct:creator</code></td><td>1..*</td><td><span class="tag tag-ask">Ask owners</span> Value must conform to Health-RI&#x27;s AgentShape (see &quot;Publisher / creator (agent)&quot;). New in Health-RI. Owners could agree to reuse the publisher, but the agent then still needs an email and identifier (see Publisher / creator).</td></tr>
+<tr class="t-script"><td>Dataset</td><td><code>—</code></td><td>—</td><td><code>dcatap:applicableLegislation</code></td><td>1..*</td><td><span class="tag tag-script">Script</span> Could default to the EHDS Regulation&#x27;s ELI for every ERDERA Dataset (needs sign-off). The mapping CSV notes that Health-RI v2 requires the EHDS ELI to be included.</td></tr>
+<tr class="t-script"><td>Dataset</td><td><code>dct:identifier</code></td><td>0..1</td><td><code>dct:identifier</code></td><td>1..1</td><td><span class="tag tag-script">Script</span> Could default to the record&#x27;s own IRI, or keep an existing ERDERA identifier where one exists.</td></tr>
+<tr class="t-fix"><td>Dataset</td><td><code>hdcap-eu:healthCategory</code></td><td>1..*</td><td><code>—</code></td><td>—</td><td><span class="tag tag-fix">Fix ERDERA</span> Wrong namespace (see healthdcatap:healthTheme), so this is not HealthDCAT-AP&#x27;s healthCategory, and its fixed value RareDiseaseData does not exist in the EHDS Art. 51 Health Categories vocabulary (17 terms; none is rare disease). Health-RI v2.1.0 has no healthCategory at all, although R7 makes it 1..*. FIXED for new installs (2026-12-02): healthdcatap:healthCategory, optional on Dataset (from the 17 terms), mandatory on Biobank and Patient Registry (owner chooses, e.g. EINS / MRMR).</td></tr>
+<tr class="t-fix"><td>Dataset</td><td><code>hdcap-eu:healthTheme</code></td><td>1..*</td><td><code>healthdcatap:healthTheme</code></td><td>0..*</td><td><span class="tag tag-fix">Fix ERDERA</span> Wrong namespace in ERDERA: dataset.shacl binds healthdcatap: to http://data.europa.eu/healthdcat-ap#, but HealthDCAT-AP R7 and Health-RI use http://healthdataportal.eu/ns/health#. So ERDERA&#x27;s property is not this one. Fix dataset.shacl; rename the predicate in existing records (scriptable). ERDERA fixes the value to Wikidata Q55789681 (rare disease); Health-RI&#x27;s usage notes also reference Wikidata. FIXED for new installs (2026-12-02): correct namespace; optional on Dataset, mandatory (with Q55789681) on Biobank and Patient Registry.</td></tr>
+<tr class="t-check"><td>Dataset</td><td><code>dct:issued</code></td><td>0..1</td><td><code>dct:issued</code></td><td>0..1</td><td><span class="tag tag-check">Check</span> Health-RI: must be a full timestamp (YYYY-MM-DDThh:mm:ss + timezone). Check existing values: the FDP date picker may have stored dates without a time.</td></tr>
+<tr class="t-check"><td>Dataset</td><td><code>dct:modified</code></td><td>0..1</td><td><code>dct:modified</code></td><td>0..1</td><td><span class="tag tag-check">Check</span> Health-RI: must be a full timestamp (YYYY-MM-DDThh:mm:ss + timezone). Check existing values (see dct:issued).</td></tr>
+<tr class="t-ok"><td>Dataset</td><td><code>dcat:contactPoint</code></td><td>1..1</td><td><code>dcat:contactPoint</code></td><td>1..1</td><td><span class="tag tag-ok">OK</span> Value must conform to Health-RI&#x27;s KindShape (see &quot;Contact point&quot;).</td></tr>
+<tr class="t-ok"><td>Dataset</td><td><code>dcat:keyword</code></td><td>1..*</td><td><code>dcat:keyword</code></td><td>1..*</td><td><span class="tag tag-ok">OK</span> </td></tr>
+<tr class="t-ok"><td>Dataset</td><td><code>dcat:landingPage</code></td><td>0..1</td><td><code>dcat:landingPage</code></td><td>0..*</td><td><span class="tag tag-ok">OK</span> ERDERA allows only one value.</td></tr>
+<tr class="t-ok"><td>Dataset</td><td><code>dcat:theme</code></td><td>1..*</td><td><code>dcat:theme</code></td><td>1..*</td><td><span class="tag tag-ok">OK</span> </td></tr>
+<tr class="t-ok"><td>Dataset</td><td><code>dcat:version</code></td><td>0..1</td><td><code>dcat:version</code></td><td>0..1</td><td><span class="tag tag-ok">OK</span> </td></tr>
+<tr class="t-ok"><td>Dataset</td><td><code>dct:description</code></td><td>1..1</td><td><code>dct:description</code></td><td>1..*</td><td><span class="tag tag-ok">OK</span> ERDERA allows only one value.</td></tr>
+<tr class="t-ok"><td>Dataset</td><td><code>dct:language</code></td><td>1..1</td><td><code>dct:language</code></td><td>0..*</td><td><span class="tag tag-ok">OK</span> ERDERA allows only one value.</td></tr>
+<tr class="t-ok"><td>Dataset</td><td><code>dct:publisher</code></td><td>1..1</td><td><code>dct:publisher</code></td><td>1..1</td><td><span class="tag tag-ok">OK</span> Value must conform to Health-RI&#x27;s AgentShape (see &quot;Publisher / creator (agent)&quot;).</td></tr>
+<tr class="t-ok"><td>Dataset</td><td><code>dct:spatial</code></td><td>1..*</td><td><code>dct:spatial</code></td><td>0..*</td><td><span class="tag tag-ok">OK</span> ERDERA fixes the value to &lt;http://data.europa.eu/nuts/code/EU&gt;. Fixed value is fine for Health-RI. New installs (2026-12-02): optional on Dataset; EU required only on Biobank and Patient Registry.</td></tr>
+<tr class="t-ok"><td>Dataset</td><td><code>dct:title</code></td><td>1..1</td><td><code>dct:title</code></td><td>1..*</td><td><span class="tag tag-ok">OK</span> ERDERA allows only one value.</td></tr>
+<tr class="t-ok"><td>Dataset</td><td><code>dpv:hasPersonalData</code></td><td>1..*</td><td><code>dpv:hasPersonalData</code></td><td>0..*</td><td><span class="tag tag-ok">OK</span> ERDERA fixes the value to dpv:HealthData. Fixed value is fine for Health-RI. New installs (2026-12-02): optional on Dataset; HealthData required only on Biobank and Patient Registry.</td></tr>
+<tr class="t-erdera"><td>Dataset</td><td><code>dct:license</code></td><td>1..1</td><td><code>—</code></td><td>—</td><td><span class="tag tag-erdera">ERDERA only</span> Health-RI puts the licence on Distribution (1..1), not on Dataset.</td></tr>
+<tr class="t-erdera"><td>Dataset</td><td><code>ejp:vpConnection</code></td><td>0..1</td><td><code>—</code></td><td>—</td><td><span class="tag tag-erdera">ERDERA only</span> ERDERA allows only: https://w3id.org/ejp-rd/vocabulary#VPDiscoverable. Needed by the EJP/ERDERA Virtual Platform; keep as an ERDERA extension (§3).</td></tr>
+<tr class="t-erdera"><td>Dataset</td><td><code>foaf:logo</code></td><td>0..1</td><td><code>—</code></td><td>—</td><td><span class="tag tag-erdera">ERDERA only</span> </td></tr>
+<tr class="t-erdera"><td>Dataset</td><td><code>odrl:hasPolicy</code></td><td>0..1</td><td><code>—</code></td><td>—</td><td><span class="tag tag-erdera">ERDERA only</span> </td></tr>
+<tr class="t-optional"><td>Dataset</td><td><code>—</code></td><td>—</td><td><code>adms:identifier</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> Value must conform to Health-RI&#x27;s IdentifierShape.</td></tr>
+<tr class="t-optional"><td>Dataset</td><td><code>—</code></td><td>—</td><td><code>adms:sample</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> Health-RI &#x27;Sample Distribution&#x27; child resource.</td></tr>
+<tr class="t-optional"><td>Dataset</td><td><code>—</code></td><td>—</td><td><code>adms:status</code></td><td>0..1</td><td><span class="tag tag-optional">Optional (new)</span> </td></tr>
+<tr class="t-optional"><td>Dataset</td><td><code>—</code></td><td>—</td><td><code>adms:versionNotes</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> </td></tr>
+<tr class="t-optional"><td>Dataset</td><td><code>—</code></td><td>—</td><td><code>dcat:distribution</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> Child link written by the FDP.</td></tr>
+<tr class="t-optional"><td>Dataset</td><td><code>—</code></td><td>—</td><td><code>dcat:hasVersion</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> </td></tr>
+<tr class="t-optional"><td>Dataset</td><td><code>—</code></td><td>—</td><td><code>dcat:inSeries</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> Health-RI &#x27;Dataset Series&#x27; child resource.</td></tr>
+<tr class="t-optional"><td>Dataset</td><td><code>—</code></td><td>—</td><td><code>dcat:qualifiedRelation</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> Value must conform to Health-RI&#x27;s RelationshipShape.</td></tr>
+<tr class="t-optional"><td>Dataset</td><td><code>—</code></td><td>—</td><td><code>dcat:temporalResolution</code></td><td>0..1</td><td><span class="tag tag-optional">Optional (new)</span> </td></tr>
+<tr class="t-optional"><td>Dataset</td><td><code>—</code></td><td>—</td><td><code>dct:accrualPeriodicity</code></td><td>0..1</td><td><span class="tag tag-optional">Optional (new)</span> </td></tr>
+<tr class="t-optional"><td>Dataset</td><td><code>—</code></td><td>—</td><td><code>dct:alternative</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> </td></tr>
+<tr class="t-optional"><td>Dataset</td><td><code>—</code></td><td>—</td><td><code>dct:conformsTo</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> </td></tr>
+<tr class="t-optional"><td>Dataset</td><td><code>—</code></td><td>—</td><td><code>dct:isReferencedBy</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> </td></tr>
+<tr class="t-optional"><td>Dataset</td><td><code>—</code></td><td>—</td><td><code>dct:provenance</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> Value must conform to Health-RI&#x27;s ProvenanceStatementShape.</td></tr>
+<tr class="t-optional"><td>Dataset</td><td><code>—</code></td><td>—</td><td><code>dct:source</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> </td></tr>
+<tr class="t-optional"><td>Dataset</td><td><code>—</code></td><td>—</td><td><code>dct:temporal</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> Value must conform to Health-RI&#x27;s PeriodOfTimeShape.</td></tr>
+<tr class="t-optional"><td>Dataset</td><td><code>—</code></td><td>—</td><td><code>dct:type</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> </td></tr>
+<tr class="t-optional"><td>Dataset</td><td><code>—</code></td><td>—</td><td><code>dpv:hasLegalBasis</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> </td></tr>
+<tr class="t-optional"><td>Dataset</td><td><code>—</code></td><td>—</td><td><code>dpv:hasPurpose</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> </td></tr>
+<tr class="t-optional"><td>Dataset</td><td><code>—</code></td><td>—</td><td><code>dqv:hasQualityAnnotation</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> Value must conform to Health-RI&#x27;s QualityCertificateShape.</td></tr>
+<tr class="t-optional"><td>Dataset</td><td><code>—</code></td><td>—</td><td><code>edam:has_topic</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> </td></tr>
+<tr class="t-optional"><td>Dataset</td><td><code>—</code></td><td>—</td><td><code>foaf:page</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> </td></tr>
+<tr class="t-optional"><td>Dataset</td><td><code>—</code></td><td>—</td><td><code>healthdcatap:analytics</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> Health-RI &#x27;Analytics Distribution&#x27; child resource.</td></tr>
+<tr class="t-optional"><td>Dataset</td><td><code>—</code></td><td>—</td><td><code>healthdcatap:hasCodeValues</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> </td></tr>
+<tr class="t-optional"><td>Dataset</td><td><code>—</code></td><td>—</td><td><code>healthdcatap:hasCodingSystem</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> </td></tr>
+<tr class="t-optional"><td>Dataset</td><td><code>—</code></td><td>—</td><td><code>healthdcatap:hasVariables</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> Health-RI &#x27;Variable&#x27; (Table Group) child resource.</td></tr>
+<tr class="t-optional"><td>Dataset</td><td><code>—</code></td><td>—</td><td><code>healthdcatap:maxTypicalAge</code></td><td>0..1</td><td><span class="tag tag-optional">Optional (new)</span> </td></tr>
+<tr class="t-optional"><td>Dataset</td><td><code>—</code></td><td>—</td><td><code>healthdcatap:minTypicalAge</code></td><td>0..1</td><td><span class="tag tag-optional">Optional (new)</span> </td></tr>
+<tr class="t-optional"><td>Dataset</td><td><code>—</code></td><td>—</td><td><code>healthdcatap:numberOfRecords</code></td><td>0..1</td><td><span class="tag tag-optional">Optional (new)</span> </td></tr>
+<tr class="t-optional"><td>Dataset</td><td><code>—</code></td><td>—</td><td><code>healthdcatap:numberOfUniqueIndividuals</code></td><td>0..1</td><td><span class="tag tag-optional">Optional (new)</span> </td></tr>
+<tr class="t-optional"><td>Dataset</td><td><code>—</code></td><td>—</td><td><code>healthdcatap:populationCoverage</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> ERDERA Biobank and Patient Registry use ejp:populationCoverage (National, International, Regional, European); mappable by script if they become Datasets (§2.1).</td></tr>
+<tr class="t-optional"><td>Dataset</td><td><code>—</code></td><td>—</td><td><code>healthdcatap:retentionPeriod</code></td><td>0..1</td><td><span class="tag tag-optional">Optional (new)</span> Value must conform to Health-RI&#x27;s PeriodOfTimeShape.</td></tr>
+<tr class="t-optional"><td>Dataset</td><td><code>—</code></td><td>—</td><td><code>hri:anatomicalLocationCovered</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> Health-RI: IRI must be SNOMED CT.</td></tr>
+<tr class="t-optional"><td>Dataset</td><td><code>—</code></td><td>—</td><td><code>hri:healthConditionOfInterest</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> Health-RI: IRI must be SNOMED CT, ICD-10, ICD-11 or ORPHA.</td></tr>
+<tr class="t-optional"><td>Dataset</td><td><code>—</code></td><td>—</td><td><code>prov:qualifiedAttribution</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> Value must conform to Health-RI&#x27;s AttributionShape.</td></tr>
+<tr class="t-optional"><td>Dataset</td><td><code>—</code></td><td>—</td><td><code>prov:wasGeneratedBy</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> Value must conform to Health-RI&#x27;s ActivityShape.</td></tr>
+<tr class="t-optional"><td>Dataset</td><td><code>—</code></td><td>—</td><td><code>schema:measurementTechnique</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> </td></tr>
+</tbody></table></div>
+<h3>5.3 Data Service</h3>
+<div class="table-wrap"><table class="props">
+<thead><tr><th>Datatype</th><th>ERDERA facet</th><th>Cardinality</th><th>Health-RI facet</th><th>Cardinality</th><th>Notes</th></tr></thead><tbody>
+<tr class="t-ask"><td>Data Service</td><td><code>dcat:endpointDescription</code></td><td>0..1</td><td><code>dcat:endpointDescription</code></td><td>1..1</td><td><span class="tag tag-ask">Ask owners</span> For example an OpenAPI document or a SPARQL service description.</td></tr>
+<tr class="t-ask"><td>Data Service</td><td><code>dcat:endpointURL</code></td><td>0..1</td><td><code>dcat:endpointURL</code></td><td>1..1</td><td><span class="tag tag-ask">Ask owners</span> Mandatory in EJP-RD v1.0 too; ERDERA made it optional.</td></tr>
+<tr class="t-ask"><td>Data Service</td><td><code>dct:accessRights</code></td><td>0..1</td><td><code>dct:accessRights</code></td><td>1..1</td><td><span class="tag tag-ask">Ask owners</span> Any IRI (Health-RI removed the fixed list for Data Services in v2.1.0).</td></tr>
+<tr class="t-script"><td>Data Service</td><td><code>dct:identifier</code></td><td>0..1</td><td><code>dct:identifier</code></td><td>1..1</td><td><span class="tag tag-script">Script</span> Could default to the record&#x27;s own IRI.</td></tr>
+<tr class="t-check"><td>Data Service</td><td><code>dct:modified</code></td><td>0..1</td><td><code>dct:modified</code></td><td>0..1</td><td><span class="tag tag-check">Check</span> Health-RI: must be a full timestamp (YYYY-MM-DDThh:mm:ss + timezone). Check existing values: the FDP date picker may have stored dates without a time.</td></tr>
+<tr class="t-ok"><td>Data Service</td><td><code>dcat:contactPoint</code></td><td>1..1</td><td><code>dcat:contactPoint</code></td><td>1..1</td><td><span class="tag tag-ok">OK</span> Value must conform to Health-RI&#x27;s KindShape (see &quot;Contact point&quot;).</td></tr>
+<tr class="t-ok"><td>Data Service</td><td><code>dcat:keyword</code></td><td>1..*</td><td><code>dcat:keyword</code></td><td>0..*</td><td><span class="tag tag-ok">OK</span> </td></tr>
+<tr class="t-ok"><td>Data Service</td><td><code>dcat:landingPage</code></td><td>0..1</td><td><code>dcat:landingPage</code></td><td>0..*</td><td><span class="tag tag-ok">OK</span> ERDERA allows only one value.</td></tr>
+<tr class="t-ok"><td>Data Service</td><td><code>dcat:servesDataset</code></td><td>0..1</td><td><code>dcat:servesDataset</code></td><td>0..*</td><td><span class="tag tag-ok">OK</span> ERDERA allows only one value.</td></tr>
+<tr class="t-ok"><td>Data Service</td><td><code>dcat:theme</code></td><td>1..*</td><td><code>dcat:theme</code></td><td>1..*</td><td><span class="tag tag-ok">OK</span> </td></tr>
+<tr class="t-ok"><td>Data Service</td><td><code>dct:description</code></td><td>1..1</td><td><code>dct:description</code></td><td>1..*</td><td><span class="tag tag-ok">OK</span> ERDERA allows only one value.</td></tr>
+<tr class="t-ok"><td>Data Service</td><td><code>dct:language</code></td><td>1..1</td><td><code>dct:language</code></td><td>0..*</td><td><span class="tag tag-ok">OK</span> ERDERA allows only one value.</td></tr>
+<tr class="t-ok"><td>Data Service</td><td><code>dct:license</code></td><td>1..1</td><td><code>dct:license</code></td><td>1..1</td><td><span class="tag tag-ok">OK</span> </td></tr>
+<tr class="t-ok"><td>Data Service</td><td><code>dct:publisher</code></td><td>1..1</td><td><code>dct:publisher</code></td><td>1..1</td><td><span class="tag tag-ok">OK</span> Value must conform to Health-RI&#x27;s AgentShape (see &quot;Publisher / creator (agent)&quot;).</td></tr>
+<tr class="t-ok"><td>Data Service</td><td><code>dct:title</code></td><td>1..1</td><td><code>dct:title</code></td><td>1..*</td><td><span class="tag tag-ok">OK</span> ERDERA allows only one value.</td></tr>
+<tr class="t-erdera"><td>Data Service</td><td><code>dcat:version</code></td><td>0..1</td><td><code>—</code></td><td>—</td><td><span class="tag tag-erdera">ERDERA only</span> </td></tr>
+<tr class="t-erdera"><td>Data Service</td><td><code>dct:issued</code></td><td>0..1</td><td><code>—</code></td><td>—</td><td><span class="tag tag-erdera">ERDERA only</span> </td></tr>
+<tr class="t-erdera"><td>Data Service</td><td><code>dct:type</code></td><td>0..*</td><td><code>—</code></td><td>—</td><td><span class="tag tag-erdera">ERDERA only</span> Not in Health-RI&#x27;s Data Service shape.</td></tr>
+<tr class="t-erdera"><td>Data Service</td><td><code>ejp:vpConnection</code></td><td>0..1</td><td><code>—</code></td><td>—</td><td><span class="tag tag-erdera">ERDERA only</span> ERDERA allows only: https://w3id.org/ejp-rd/vocabulary#VPDiscoverable. Needed by the EJP/ERDERA Virtual Platform; keep as an ERDERA extension (§3).</td></tr>
+<tr class="t-erdera"><td>Data Service</td><td><code>foaf:logo</code></td><td>0..1</td><td><code>—</code></td><td>—</td><td><span class="tag tag-erdera">ERDERA only</span> </td></tr>
+<tr class="t-erdera"><td>Data Service</td><td><code>odrl:hasPolicy</code></td><td>0..1</td><td><code>—</code></td><td>—</td><td><span class="tag tag-erdera">ERDERA only</span> </td></tr>
+<tr class="t-optional"><td>Data Service</td><td><code>—</code></td><td>—</td><td><code>adms:identifier</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> Value must conform to Health-RI&#x27;s IdentifierShape.</td></tr>
+<tr class="t-optional"><td>Data Service</td><td><code>—</code></td><td>—</td><td><code>dcatap:applicableLegislation</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> </td></tr>
+<tr class="t-optional"><td>Data Service</td><td><code>—</code></td><td>—</td><td><code>dcatap:hvdCategory</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> </td></tr>
+<tr class="t-optional"><td>Data Service</td><td><code>—</code></td><td>—</td><td><code>dct:conformsTo</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> </td></tr>
+<tr class="t-optional"><td>Data Service</td><td><code>—</code></td><td>—</td><td><code>dct:creator</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> Value must conform to Health-RI&#x27;s AgentShape (see &quot;Publisher / creator (agent)&quot;).</td></tr>
+<tr class="t-optional"><td>Data Service</td><td><code>—</code></td><td>—</td><td><code>dct:format</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> </td></tr>
+<tr class="t-optional"><td>Data Service</td><td><code>—</code></td><td>—</td><td><code>dct:rights</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> </td></tr>
+</tbody></table></div>
+<h3>5.4 Distribution</h3>
+<div class="table-wrap"><table class="props">
+<thead><tr><th>Datatype</th><th>ERDERA facet</th><th>Cardinality</th><th>Health-RI facet</th><th>Cardinality</th><th>Notes</th></tr></thead><tbody>
+<tr class="t-ask"><td>Distribution</td><td><code>dcat:accessURL</code></td><td>0..1</td><td><code>dcat:accessURL</code></td><td>1..1</td><td><span class="tag tag-ask">Ask owners</span> Only for Distributions that lack one; existing FDPs never required it. Decision (2026-12-02): distribution.shacl keeps 1..* (more than Health-RI&#x27;s maximum of 1) because a fail-over access URL is a natural thing to provide. A Distribution with two access URLs would fail Health-RI&#x27;s maxCount, so this is a deliberate, known difference. New installs (distribution.shacl, 2026-12-01): 1..*.</td></tr>
+<tr class="t-script"><td>Distribution</td><td><code>dcat:byteSize</code></td><td>0..1</td><td><code>dcat:byteSize</code></td><td>0..1</td><td><span class="tag tag-script">Script</span> Range differs: ERDERA literal, Health-RI xsd:nonNegativeInteger. Retype existing values as xsd:nonNegativeInteger (check they are plain numbers). New installs (distribution.shacl, 2026-12-01): 1..1.</td></tr>
+<tr class="t-script"><td>Distribution</td><td><code>dcat:mediaType</code></td><td>1..1</td><td><code>dcat:mediaType</code></td><td>0..1</td><td><span class="tag tag-script">Script</span> Range differs: ERDERA literal, Health-RI IRI. Existing values are text; map to IANA media-type IRIs with a lookup table. New installs (distribution.shacl, 2026-12-01): 0..1.</td></tr>
+<tr class="t-script"><td>Distribution</td><td><code>dcat:format</code></td><td>0..1</td><td><code>dct:format</code></td><td>0..1</td><td><span class="tag tag-script">Script</span> Same role, different predicate: rename dcat:format → dct:format. Range differs: ERDERA literal, Health-RI IRI. Existing FDPs store this as text under the stock FDP&#x27;s dcat:format (not a DCAT term). Map to EU file-type authority IRIs with a lookup table. distribution.shacl (new installs) already uses dct:format.</td></tr>
+<tr class="t-check"><td>Distribution</td><td><code>dct:issued</code></td><td>0..1</td><td><code>dct:issued</code></td><td>0..1</td><td><span class="tag tag-check">Check</span> Health-RI: must be a full timestamp (YYYY-MM-DDThh:mm:ss + timezone). Check existing values: the FDP date picker may have stored dates without a time.</td></tr>
+<tr class="t-check"><td>Distribution</td><td><code>dct:modified</code></td><td>0..1</td><td><code>dct:modified</code></td><td>0..1</td><td><span class="tag tag-check">Check</span> Health-RI: must be a full timestamp (YYYY-MM-DDThh:mm:ss + timezone). Check existing values (see dct:issued).</td></tr>
+<tr class="t-ok"><td>Distribution</td><td><code>dcat:downloadURL</code></td><td>0..1</td><td><code>dcat:downloadURL</code></td><td>0..1</td><td><span class="tag tag-ok">OK</span> New installs (distribution.shacl, 2026-12-01): 0..*.</td></tr>
+<tr class="t-ok"><td>Distribution</td><td><code>dct:description</code></td><td>1..1</td><td><code>dct:description</code></td><td>0..*</td><td><span class="tag tag-ok">OK</span> Optional in both for new installs; the ERDERA Benchmarking Algorithm treats a missing Distribution description as an accepted special case. ERDERA allows only one value. New installs (distribution.shacl, 2026-12-01): 0..1.</td></tr>
+<tr class="t-ok"><td>Distribution</td><td><code>dct:language</code></td><td>1..1</td><td><code>dct:language</code></td><td>0..*</td><td><span class="tag tag-ok">OK</span> ERDERA allows only one value.</td></tr>
+<tr class="t-ok"><td>Distribution</td><td><code>dct:license</code></td><td>1..1</td><td><code>dct:license</code></td><td>1..1</td><td><span class="tag tag-ok">OK</span> </td></tr>
+<tr class="t-ok"><td>Distribution</td><td><code>dct:title</code></td><td>1..1</td><td><code>dct:title</code></td><td>1..*</td><td><span class="tag tag-ok">OK</span> ERDERA allows only one value.</td></tr>
+<tr class="t-erdera"><td>Distribution</td><td><code>dcat:contactPoint</code></td><td>1..1</td><td><code>—</code></td><td>—</td><td><span class="tag tag-erdera">ERDERA only</span> Present on existing FDPs only because Distribution inherits the ERDERA Resource there; not in distribution.shacl (new installs).</td></tr>
+<tr class="t-erdera"><td>Distribution</td><td><code>dcat:keyword</code></td><td>1..*</td><td><code>—</code></td><td>—</td><td><span class="tag tag-erdera">ERDERA only</span> Present on existing FDPs only because Distribution inherits the ERDERA Resource there; not in distribution.shacl (new installs).</td></tr>
+<tr class="t-erdera"><td>Distribution</td><td><code>dcat:landingPage</code></td><td>0..1</td><td><code>—</code></td><td>—</td><td><span class="tag tag-erdera">ERDERA only</span> Present on existing FDPs only because Distribution inherits the ERDERA Resource there; not in distribution.shacl (new installs).</td></tr>
+<tr class="t-erdera"><td>Distribution</td><td><code>dcat:theme</code></td><td>1..*</td><td><code>—</code></td><td>—</td><td><span class="tag tag-erdera">ERDERA only</span> Present on existing FDPs only because Distribution inherits the ERDERA Resource there; not in distribution.shacl (new installs).</td></tr>
+<tr class="t-erdera"><td>Distribution</td><td><code>dcat:version</code></td><td>0..1</td><td><code>—</code></td><td>—</td><td><span class="tag tag-erdera">ERDERA only</span> Present on existing FDPs only because Distribution inherits the ERDERA Resource there; not in distribution.shacl (new installs).</td></tr>
+<tr class="t-erdera"><td>Distribution</td><td><code>dct:accessRights</code></td><td>0..1</td><td><code>—</code></td><td>—</td><td><span class="tag tag-erdera">ERDERA only</span> </td></tr>
+<tr class="t-erdera"><td>Distribution</td><td><code>dct:identifier</code></td><td>0..1</td><td><code>—</code></td><td>—</td><td><span class="tag tag-erdera">ERDERA only</span> Present on existing FDPs only because Distribution inherits the ERDERA Resource there; not in distribution.shacl (new installs).</td></tr>
+<tr class="t-erdera"><td>Distribution</td><td><code>dct:publisher</code></td><td>1..1</td><td><code>—</code></td><td>—</td><td><span class="tag tag-erdera">ERDERA only</span> Present on existing FDPs only because Distribution inherits the ERDERA Resource there; not in distribution.shacl (new installs).</td></tr>
+<tr class="t-erdera"><td>Distribution</td><td><code>ejp:vpConnection</code></td><td>0..1</td><td><code>—</code></td><td>—</td><td><span class="tag tag-erdera">ERDERA only</span> ERDERA allows only: https://w3id.org/ejp-rd/vocabulary#VPDiscoverable. Kept in distribution.shacl as an ERDERA extension (§3).</td></tr>
+<tr class="t-erdera"><td>Distribution</td><td><code>foaf:logo</code></td><td>0..1</td><td><code>—</code></td><td>—</td><td><span class="tag tag-erdera">ERDERA only</span> Present on existing FDPs only because Distribution inherits the ERDERA Resource there; not in distribution.shacl (new installs).</td></tr>
+<tr class="t-erdera"><td>Distribution</td><td><code>odrl:hasPolicy</code></td><td>0..1</td><td><code>—</code></td><td>—</td><td><span class="tag tag-erdera">ERDERA only</span> </td></tr>
+<tr class="t-optional"><td>Distribution</td><td><code>—</code></td><td>—</td><td><code>adms:status</code></td><td>0..1</td><td><span class="tag tag-optional">Optional (new)</span> Controlled vocabulary: COMPLETED, DEVELOP, WITHDRAWN, PLANNED, ARCHIVE, ONGOING, REQUIRED, OP_DATPRO, DEPRECATED.</td></tr>
+<tr class="t-optional"><td>Distribution</td><td><code>—</code></td><td>—</td><td><code>dcat:accessService</code></td><td>0..1</td><td><span class="tag tag-optional">Optional (new)</span> ERDERA already links its Data Service this way (FDP child relation).</td></tr>
+<tr class="t-optional"><td>Distribution</td><td><code>—</code></td><td>—</td><td><code>dcat:compressFormat</code></td><td>0..1</td><td><span class="tag tag-optional">Optional (new)</span> </td></tr>
+<tr class="t-optional"><td>Distribution</td><td><code>—</code></td><td>—</td><td><code>dcat:packageFormat</code></td><td>0..1</td><td><span class="tag tag-optional">Optional (new)</span> </td></tr>
+<tr class="t-optional"><td>Distribution</td><td><code>—</code></td><td>—</td><td><code>dcat:temporalResolution</code></td><td>0..1</td><td><span class="tag tag-optional">Optional (new)</span> </td></tr>
+<tr class="t-optional"><td>Distribution</td><td><code>—</code></td><td>—</td><td><code>dcatap:applicableLegislation</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> </td></tr>
+<tr class="t-optional"><td>Distribution</td><td><code>—</code></td><td>—</td><td><code>dcatap:availability</code></td><td>0..1</td><td><span class="tag tag-optional">Optional (new)</span> </td></tr>
+<tr class="t-optional"><td>Distribution</td><td><code>—</code></td><td>—</td><td><code>dct:conformsTo</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> </td></tr>
+<tr class="t-optional"><td>Distribution</td><td><code>—</code></td><td>—</td><td><code>dct:rights</code></td><td>0..1</td><td><span class="tag tag-optional">Optional (new)</span> </td></tr>
+<tr class="t-optional"><td>Distribution</td><td><code>—</code></td><td>—</td><td><code>foaf:page</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> </td></tr>
+<tr class="t-optional"><td>Distribution</td><td><code>—</code></td><td>—</td><td><code>healthdcatap:retentionPeriod</code></td><td>0..1</td><td><span class="tag tag-optional">Optional (new)</span> Value must conform to Health-RI&#x27;s PeriodOfTimeShape.</td></tr>
+<tr class="t-optional"><td>Distribution</td><td><code>—</code></td><td>—</td><td><code>spdx:checksum</code></td><td>0..1</td><td><span class="tag tag-optional">Optional (new)</span> Value must conform to Health-RI&#x27;s ChecksumShape.</td></tr>
+</tbody></table></div>
+<h3>5.5 Publisher / creator (agent)</h3>
+<p>ERDERA: <code>OrgShape</code> (the value of <code>dct:publisher</code>). Health-RI: <code>AgentShape</code> (the value of <code>dct:publisher</code>, and of <code>dct:creator</code>).</p>
+<div class="table-wrap"><table class="props">
+<thead><tr><th>Datatype</th><th>ERDERA facet</th><th>Cardinality</th><th>Health-RI facet</th><th>Cardinality</th><th>Notes</th></tr></thead><tbody>
+<tr class="t-ask"><td>Publisher / creator (agent)</td><td><code>—</code></td><td>—</td><td><code>dct:identifier</code></td><td>1..*</td><td><span class="tag tag-ask">Ask owners</span> For example a ROR ID for organisations.</td></tr>
+<tr class="t-ask"><td>Publisher / creator (agent)</td><td><code>—</code></td><td>—</td><td><code>foaf:mbox</code></td><td>1..1</td><td><span class="tag tag-ask">Ask owners</span> Health-RI: must be a mailto: IRI. ERDERA collects no email for publishers.</td></tr>
+<tr class="t-script"><td>Publisher / creator (agent)</td><td><code>dcat:landingPage</code></td><td>1..1</td><td><code>foaf:homepage</code></td><td>1..1</td><td><span class="tag tag-script">Script</span> Same role, different predicate: rename dcat:landingPage → foaf:homepage. Copy ERDERA&#x27;s Organisation dcat:landingPage.</td></tr>
+<tr class="t-ok"><td>Publisher / creator (agent)</td><td><code>foaf:name</code></td><td>1..1</td><td><code>foaf:name</code></td><td>1..*</td><td><span class="tag tag-ok">OK</span> ERDERA allows only one value.</td></tr>
+<tr class="t-erdera"><td>Publisher / creator (agent)</td><td><code>dct:description</code></td><td>1..1</td><td><code>—</code></td><td>—</td><td><span class="tag tag-erdera">ERDERA only</span> Health-RI&#x27;s agent has no description; healthdcatap:publishernote is the nearest field.</td></tr>
+<tr class="t-erdera"><td>Publisher / creator (agent)</td><td><code>foaf:logo</code></td><td>0..1</td><td><code>—</code></td><td>—</td><td><span class="tag tag-erdera">ERDERA only</span> </td></tr>
+<tr class="t-optional"><td>Publisher / creator (agent)</td><td><code>—</code></td><td>—</td><td><code>dct:spatial</code></td><td>0..*</td><td><span class="tag tag-optional">Optional (new)</span> </td></tr>
+<tr class="t-optional"><td>Publisher / creator (agent)</td><td><code>—</code></td><td>—</td><td><code>dct:type</code></td><td>0..1</td><td><span class="tag tag-optional">Optional (new)</span> </td></tr>
+<tr class="t-optional"><td>Publisher / creator (agent)</td><td><code>—</code></td><td>—</td><td><code>healthdcatap:publishernote</code></td><td>0..1</td><td><span class="tag tag-optional">Optional (new)</span> </td></tr>
+<tr class="t-optional"><td>Publisher / creator (agent)</td><td><code>—</code></td><td>—</td><td><code>healthdcatap:publishertype</code></td><td>0..1</td><td><span class="tag tag-optional">Optional (new)</span> </td></tr>
+</tbody></table></div>
+<h3>5.6 Contact point</h3>
+<p>ERDERA: <code>AgentShape</code> on <code>vcard:Agent</code>. Health-RI: <code>KindShape</code> on <code>vcard:Kind</code>.</p>
+<div class="table-wrap"><table class="props">
+<thead><tr><th>Datatype</th><th>ERDERA facet</th><th>Cardinality</th><th>Health-RI facet</th><th>Cardinality</th><th>Notes</th></tr></thead><tbody>
+<tr class="t-ask"><td>Contact point</td><td><code>—</code></td><td>—</td><td><code>vcard:hasEmail</code></td><td>1..1</td><td><span class="tag tag-ask">Ask owners</span> Health-RI: must be a mailto: IRI. ERDERA&#x27;s contact point has only a URL. This is needed for every Catalog, Dataset and Data Service.</td></tr>
+<tr class="t-script"><td>Contact point</td><td><code>vcard:url</code></td><td>1..1</td><td><code>vcard:hasURL</code></td><td>0..*</td><td><span class="tag tag-script">Script</span> Same role, different predicate: rename vcard:url → vcard:hasURL. Rename only.</td></tr>
+<tr class="t-optional"><td>Contact point</td><td><code>—</code></td><td>—</td><td><code>vcard:fn</code></td><td>0..1</td><td><span class="tag tag-optional">Optional (new)</span> </td></tr>
+</tbody></table></div>
+<h2>6. Not verified, and suggested next steps</h2>
+<ol><li><strong>Measure on real data.</strong> Harvest the metadata from the existing ERDERA FDPs and validate it against these Health-RI shapes with pySHACL. That gives violation counts per property and per FDP: the actual number of emails, identifiers and choices to collect.</li><li><strong>Test the FDP editor</strong> (§3.2) on a sandbox before any schema switch.</li><li><strong>Decide on Biobank, Patient Registry and Guideline</strong> (§2.1).</li><li><strong>Check compatibility.</strong> Health-RI states its bundles target FDP reference implementation 1.16; compatibility with our FDP version needs to be checked.</li><li><strong>Health-RI's <code>ValidationShape/</code> files</strong> were not compared; they may be stricter than the FDP bundles.</li></ol>
+<footer><p>Generated 2026-12-02 (updated the same day) from <code>ERDERA_Base/Schemas/*.shacl</code>, the stock FDP Catalog/Distribution shapes (FAIRDataPoint source, migrations 0016/0017), and Health-RI v2.1.0 (<code>HealthRI/</code>). Mark Wilkinson set the direction: Health-RI as the intermediate target on the way to HealthDCAT-AP, and the question of how disruptive migrating existing FDPs would be. He also decided that Distribution <code>dct:description</code> need not be mandatory, with the ERDERA Benchmarking Algorithm handling it as a special case. He decided to keep more than one Distribution access URL (fail-over), and that the Catalog should link Biobanks and Patient Registries with <code>dcat:dataset</code> instead of <code>dct:hasPart</code>, now that they are Datasets. He caught that the health-related Dataset properties had wrongly been made mandatory for all Datasets, since not all ERDERA datasets are health data (e.g. UniProt), and decided that Biobank and Patient Registry should extend Dataset and carry those properties as mandatory, with the health category chosen by the owner.</p></footer>
+</main>
+</body>
+</html>

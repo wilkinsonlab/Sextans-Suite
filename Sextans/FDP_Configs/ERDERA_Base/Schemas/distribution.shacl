@@ -7,7 +7,7 @@
 @prefix foaf: <http://xmlns.com/foaf/0.1/> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 @prefix dcatap: <http://data.europa.eu/r5r/> .
-@prefix healthdcatap: <http://data.europa.eu/healthdcat-ap#> .
+@prefix healthdcatap: <http://healthdataportal.eu/ns/health#> .
 @prefix adms: <http://www.w3.org/ns/adms#> .
 @prefix vcard: <http://www.w3.org/2006/vcard/ns#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
@@ -17,42 +17,211 @@
 @prefix ejp:   <https://w3id.org/ejp-rd/vocabulary#> .
 @prefix odrl: <http://www.w3.org/ns/odrl/2/> .
 
+# ERDERA Distribution shape.
+#
+# This schema deliberately does NOT extend the (ERDERA) Resource schema:
+# in DCAT 3, dcat:Distribution is not a subclass of dcat:Resource.
+# do_erdera_configuration.rb installs it with an empty parent list.
+# Do not "fix" this by adding Resource as a parent - that would make every
+# Distribution carry the Resource requirements (theme, keyword, language,
+# publisher, contactPoint, ...). Properties DCAT 3 defines on Distribution
+# are declared here directly instead.
+#
+# dcat:accessService is not declared here: the configuration script links
+# the "ERDERA Dataset Data Service" resource to Distribution as an FDP child
+# relation using dcat:accessService, so the FDP manages that link itself.
 
 :DistributionShape a sh:NodeShape ;
   sh:targetClass dcat:Distribution ;
-    sh:property [
-        sh:name "Access URL (the URL for a direct download of the data)" ;
-        sh:path dcat:accessURL ;
-        sh:minCount 1 ;
-        sh:nodeKind sh:IRI ;
-        sh:severity sh:Violation ;
-        sh:message "Distribution must have at least one dcat:accessURL as an IRI (Health Data Access Body landing page)" ;
-    ] ,
-    sh:property [
-        sh:name "Data Format" ;
-        # TODO  what are the URLs for data format?
-        sh:path dct:format ;
-        sh:minCount 1 ;
-        sh:maxCount 1 ;
-        sh:nodeKind sh:IRI ;
-        sh:severity sh:Violation ;
-        sh:message "Distribution must have exactly one dct:format as an IRI" ;
-    ] ,
-    sh:property [
-        sh:name "Rights (the URL to the description of what you are allowed to do with this data download)" ;
-        sh:path dct:rights ;
-        sh:minCount 1 ;
-        sh:maxCount 1 ;
-        sh:nodeKind sh:IRI ;
-        sh:severity sh:Violation ;
-        sh:message "Distribution must have exactly one dct:rights statement" ;
-    ] ,
-    sh:property [
-        sh:name "Byte Size as an Integer (about how large is the download?  1Meg = 1000000)" ;
-        sh:path dcat:byteSize ;
-        sh:minCount 1 ;
-        sh:maxCount 1 ;
-        sh:datatype xsd:nonNegativeInteger ;
-        sh:severity sh:Violation ;
-        sh:message "Distribution must have exactly one dcat:byteSize" ;
-    ]  .
+
+  # ---- Mandatory ---------------------------------------------------------
+  sh:property [
+    sh:path dct:title ;
+    sh:name "Title" ;
+    sh:nodeKind sh:Literal ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:order 1 ;
+    dash:editor dash:TextFieldEditor ;
+  ] ,
+  [
+    # Optional, as in Health-RI v2.1.0. The ERDERA Benchmarking Algorithm handles a
+    # Distribution without a description as an accepted special case.
+    sh:path dct:description ;
+    sh:name "Description" ;
+    sh:nodeKind sh:Literal ;
+    sh:maxCount 1 ;
+    sh:order 2 ;
+    dash:editor dash:TextAreaEditor ;
+  ] ,
+  [
+    sh:path dct:license ;
+    sh:name "License (e.g. https://w3id.org/ejp-rd/resources/licenses/v1.0/)" ;
+    sh:nodeKind sh:IRI ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:order 3 ;
+    dash:editor dash:URIEditor ;
+    dash:viewer dash:LabelViewer ;
+  ] ,
+  [
+    sh:name "Access URL (the URL for a direct download of the data)" ;
+    sh:path dcat:accessURL ;
+    sh:minCount 1 ;
+    sh:nodeKind sh:IRI ;
+    sh:order 4 ;
+    sh:severity sh:Violation ;
+    sh:message "Distribution must have at least one dcat:accessURL as an IRI (Health Data Access Body landing page)" ;
+    dash:editor dash:URIEditor ;
+    dash:viewer dash:LabelViewer ;
+  ] ,
+  [
+    sh:name "Data Format" ;
+    # TODO  what are the URLs for data format?
+    sh:path dct:format ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:nodeKind sh:IRI ;
+    sh:order 5 ;
+    sh:severity sh:Violation ;
+    sh:message "Distribution must have exactly one dct:format as an IRI" ;
+    dash:editor dash:URIEditor ;
+    dash:viewer dash:LabelViewer ;
+  ] ,
+  [
+    sh:name "Rights (the URL to the description of what you are allowed to do with this data download)" ;
+    sh:path dct:rights ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:nodeKind sh:IRI ;
+    sh:order 6 ;
+    sh:severity sh:Violation ;
+    sh:message "Distribution must have exactly one dct:rights statement" ;
+    dash:editor dash:URIEditor ;
+    dash:viewer dash:LabelViewer ;
+  ] ,
+  [
+    sh:name "Byte Size as an Integer (about how large is the download?  1Meg = 1000000)" ;
+    sh:path dcat:byteSize ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:nonNegativeInteger ;
+    sh:order 7 ;
+    sh:severity sh:Violation ;
+    sh:message "Distribution must have exactly one dcat:byteSize" ;
+    dash:editor dash:TextFieldEditor ;
+    dash:viewer dash:LiteralViewer ;
+  ] ,
+
+  # ---- Optional ----------------------------------------------------------
+  # VP connection: optional; when present, VPDiscoverable is the only valid value.
+  [
+    sh:targetClass ejp:VPConnection ;
+    sh:name "Visible on the VP? (Discoverable makes it appear in searches on the Portal)" ;
+    sh:path ejp:vpConnection ;
+    sh:nodeKind sh:IRI ;
+    sh:in (<https://w3id.org/ejp-rd/vocabulary#VPDiscoverable>) ;
+    sh:minCount 0 ;
+    sh:maxCount 1 ;
+    sh:order 0 ;
+    dash:editor dash:EnumSelectEditor ;
+  ] ,
+  # Remaining DCAT 3 Distribution properties
+  [
+    sh:path dcat:downloadURL ;
+    sh:name "Download URL (a direct link to a downloadable file)" ;
+    sh:nodeKind sh:IRI ;
+    sh:order 10 ;
+    dash:editor dash:URIEditor ;
+    dash:viewer dash:LabelViewer ;
+  ] ,
+  [
+    sh:path dcat:mediaType ;
+    sh:name "Media Type (IANA, e.g. http://www.iana.org/assignments/media-types/text/csv)" ;
+    sh:nodeKind sh:IRI ;
+    sh:maxCount 1 ;
+    sh:order 11 ;
+    dash:editor dash:URIEditor ;
+    dash:viewer dash:LabelViewer ;
+  ] ,
+  [
+    sh:path dcat:compressFormat ;
+    sh:name "Compression Format (IANA media type, e.g. http://www.iana.org/assignments/media-types/application/gzip)" ;
+    sh:nodeKind sh:IRI ;
+    sh:maxCount 1 ;
+    sh:order 12 ;
+    dash:editor dash:URIEditor ;
+    dash:viewer dash:LabelViewer ;
+  ] ,
+  [
+    sh:path dcat:packageFormat ;
+    sh:name "Package Format (IANA media type, e.g. http://www.iana.org/assignments/media-types/application/zip)" ;
+    sh:nodeKind sh:IRI ;
+    sh:maxCount 1 ;
+    sh:order 13 ;
+    dash:editor dash:URIEditor ;
+    dash:viewer dash:LabelViewer ;
+  ] ,
+  [
+    sh:path dct:conformsTo ;
+    sh:name "Conforms to Standard" ;
+    sh:nodeKind sh:IRI ;
+    sh:order 14 ;
+    dash:editor dash:URIEditor ;
+    dash:viewer dash:LabelViewer ;
+  ] ,
+  [
+    sh:path dct:accessRights ;
+    sh:name "Access Rights Document (could use license: https://w3id.org/ejp-rd/resources/licenses/v1.0/)" ;
+    sh:nodeKind sh:IRI ;
+    sh:maxCount 1 ;
+    sh:order 15 ;
+    dash:editor dash:URIEditor ;
+    dash:viewer dash:LabelViewer ;
+  ] ,
+  [
+    sh:path odrl:hasPolicy ;
+    sh:name "ODRL Policy - If you have formalized your access conditions in an ODRL policy, link to it here" ;
+    sh:nodeKind sh:IRI ;
+    sh:maxCount 1 ;
+    sh:order 16 ;
+    dash:editor dash:URIEditor ;
+    dash:viewer dash:LabelViewer ;
+  ] ,
+  [
+    sh:path dcat:spatialResolutionInMeters ;
+    sh:name "Spatial Resolution (in meters)" ;
+    sh:datatype xsd:decimal ;
+    sh:maxCount 1 ;
+    sh:order 17 ;
+    dash:editor dash:TextFieldEditor ;
+    dash:viewer dash:LiteralViewer ;
+  ] ,
+  [
+    sh:path dcat:temporalResolution ;
+    sh:name "Temporal Resolution" ;
+    sh:description "An xsd:duration, e.g. P1D for one day (case matters: capital P and D)." ;
+    sh:datatype xsd:duration ;
+    sh:maxCount 1 ;
+    sh:order 18 ;
+    dash:editor dash:TextFieldEditor ;
+    dash:viewer dash:LiteralViewer ;
+  ] ,
+  [
+    sh:path dct:issued ;
+    sh:name "Record Issued" ;
+    sh:datatype xsd:dateTime ;
+    sh:maxCount 1 ;
+    sh:order 19 ;
+    dash:editor dash:DatePickerEditor ;
+    dash:viewer dash:LiteralViewer ;
+  ] ,
+  [
+    sh:path dct:modified ;
+    sh:name "Record Modified" ;
+    sh:datatype xsd:dateTime ;
+    sh:maxCount 1 ;
+    sh:order 20 ;
+    dash:editor dash:DatePickerEditor ;
+    dash:viewer dash:LiteralViewer ;
+  ] .

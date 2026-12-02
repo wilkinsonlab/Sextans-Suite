@@ -2,7 +2,7 @@ require 'rest-client'
 require 'json'
 require 'fdp_client'
 
-puts 'This is the configuration script for the ERDERA FDP base configuration. It will overwrite the existing Resource, Dataset, and Data Service schemas with new definitions specific to ERDERA, and it will create new Biobank, Patient Registry, and Guideline schemas. It will also create new resources for the Biobank, Patient Registry, Guideline, and two Data Services, and it will connect them to the Catalog and Distribution resources. Finally, it will break the connection between the top level FAIR Data Point resource and the Data Service by removing the Data Service schema from its list of schemas. '
+puts 'This is the configuration script for the ERDERA FDP base configuration. It will overwrite the existing Resource, Dataset, Data Service, Distribution, and Catalog schemas with new definitions specific to ERDERA (Distribution no longer extends Resource), and it will create new Biobank, Patient Registry, and Guideline schemas. It will also create new resources for the Biobank, Patient Registry, Guideline, and two Data Services, and it will connect them to the Catalog and Distribution resources. Finally, it will break the connection between the top level FAIR Data Point resource and the Data Service by removing the Data Service schema from its list of schemas. '
 puts 'This should be run immediately after installing Sextans Sight, and while the default user (albert.einstein) and password have not been modified.'
 puts 'You should docker-compose up the Sextans Sight to make the FDP acgtive. It will configure the FDP that is running on localhost.'
 puts 'During your Sextans Sight installation, you will have set the port for the FDP. Put that port into the docker run command'
@@ -100,6 +100,45 @@ rescue StandardError => e
   abort e.inspect
 end
 
+# 3a Overwrite Distribution Schema with new
+# In DCAT 3, dcat:Distribution is NOT a subclass of dcat:Resource, so we also remove the stock
+# FDP's Resource parent (parents = []). Otherwise every Distribution would have to satisfy the
+# ERDERA Resource shape (theme, keyword, language, publisher, contactPoint, ...).
+# distribution.shacl declares title/description/license (and the VP flag) itself instead.
+begin
+  schemaobjs.each do |schema|
+    next unless schema.name == 'Distribution'
+
+    schema.name = 'Distribution'
+    schema.description = 'A distribution schema definition for ERDERA, aligned with the DCAT 3 Distribution class (does not extend Resource)'
+    schema.prefix = 'distribution'
+    schema.label = 'ERDERA Distribution'
+    schema.definition = File.read("#{schema_base}/distribution.shacl")
+    schema.parents = []
+    warn "trying to overwrite existing schema with new name: #{schema.name} and same UUID: #{schema.uuid}"
+    schema.write_to_fdp(client: fdp)
+  end
+rescue StandardError => e
+  abort e.inspect
+end
+
+# 3b Overwrite Catalog Schema with new (keeps the stock Resource parent)
+begin
+  schemaobjs.each do |schema|
+    next unless schema.name == 'Catalog'
+
+    schema.name = 'Catalog'
+    schema.description = 'A catalog schema definition for ERDERA, based on the generic Catalog shape'
+    schema.prefix = 'catalog'
+    schema.label = 'ERDERA Catalog'
+    schema.definition = File.read("#{schema_base}/catalog.shacl")
+    warn "trying to overwrite existing schema with new name: #{schema.name} and same UUID: #{schema.uuid}"
+    schema.write_to_fdp(client: fdp)
+  end
+rescue StandardError => e
+  abort e.inspect
+end
+
 uuids = fdp.list_current_schemas
 resources = fdp.retrieve_current_resources
 schemaobjs = fdp.retrieve_current_schemas
@@ -116,7 +155,10 @@ begin
                             prefix: 'biobank',
                             label: 'Biobank',
                             targetclasses: ['https://w3id.org/ejp-rd/vocabulary#Biobank'],
-                            parents: [uuids['Resource']['uuid']], # inherit from the generic Resource shape
+                            # A Biobank is a Dataset: extending Dataset (which extends Resource) types records as
+                            # ejp:Biobank + dcat:Dataset + dcat:Resource and puts the Dataset fields in the form.
+                            # biobank.shacl makes the (otherwise optional) health properties mandatory.
+                            parents: [uuids['Dataset']['uuid']],
                             abstractschema: false)
 
   puts "\nBiobank Schema Payload:"
@@ -144,7 +186,8 @@ begin
                              prefix: 'patientregistry',
                              label: 'Patient Registry',
                              targetclasses: ['https://w3id.org/ejp-rd/vocabulary#PatientRegistry'],
-                             parents: [uuids['Resource']['uuid']], # inherit from the generic Resource shape
+                             # A Patient Registry is a Dataset: see the Biobank comment above.
+                             parents: [uuids['Dataset']['uuid']],
                              abstractschema: false)
 
   puts "\Registry Schema Payload:"
@@ -190,6 +233,18 @@ schemaobjs = fdp.retrieve_current_schemas
 
 ###############################################   SCHEMAS DONE  ##############################################################
 
+# Biobanks and Patient Registries are Datasets, so, like a Dataset, they can have Distributions
+# (linked with dcat:distribution). Same list view as the stock Dataset -> Distribution child.
+def distribution_child(resources)
+  FDP::ResourceChild.new(
+    resourceDefinitionUuid: resources.find { |r| r.name == 'Distribution' }.uuid,
+    relationUri: 'http://www.w3.org/ns/dcat#distribution',
+    listViewTitle: 'Distributions',
+    listViewTagsUri: nil,
+    listViewMetadata: [{ 'title' => 'Media Type', 'propertyUri' => 'http://www.w3.org/ns/dcat#mediaType' }]
+  )
+end
+
 # 7  Create a Patient Registry Resource
 
 # Resource Includes :name, :uuid, :schemas, :description, :prefix, :targeturis, :children, :external_links
@@ -202,7 +257,8 @@ begin
                                description: 'A patient registry resource for ERDERA FDPs, conforming to the Patient Registry schema',
                                prefix: 'patientregistry',
                                schemas: [uuids['Patient Registry']['uuid']],
-                               targeturis: ['https://w3id.org/ejp-rd/vocabulary#PatientRegistry'])
+                               targeturis: ['https://w3id.org/ejp-rd/vocabulary#PatientRegistry'],
+                               children: [distribution_child(resources)])
 
   puts "\nPatient Registry Resource Payload:"
   puts JSON.pretty_generate(resource.to_api_payload)
@@ -222,7 +278,8 @@ begin
                                description: 'A Biobank resource definition for ERDERA FDPs, conforming to the Biobank schema',
                                prefix: 'biobank',
                                schemas: [uuids['Biobank']['uuid']],
-                               targeturis: ['https://w3id.org/ejp-rd/vocabulary#Biobank'])
+                               targeturis: ['https://w3id.org/ejp-rd/vocabulary#Biobank'],
+                               children: [distribution_child(resources)])
 
   puts "\nPatient Biobank Payload:"
   puts JSON.pretty_generate(resource.to_api_payload)
@@ -319,14 +376,22 @@ schemaobjs = fdp.retrieve_current_schemas
 
 #   Making Connections....
 
-# Catalog has four children
-catalog = resources.find { |r| r.name == 'Catalog' }
-# add the three new children - Biobank, Registry, and Guideline
+# Catalog gets four new children: Biobank, Patient Registry, Guideline, and the top-level Data Service.
 # :resourceDefinitionUuid, :relationUri, :listViewTitle, :listViewTagsUri, :listViewMetadata
+#
+# Biobanks and Patient Registries are dcat:Datasets (their schemas extend Dataset), so the Catalog links
+# them with dcat:dataset, as DCAT / HealthDCAT-AP / Health-RI harvesters expect. (Before 2026-12-02 they
+# were linked with dct:hasPart; existing FDPs still have those links.) Guideline is not a Dataset and
+# keeps dct:hasPart.
+#
+# NOTE: several child entries here share a relation (dcat:dataset: stock Dataset, Biobank, Patient
+# Registry). The stock FDP's Catalog delete follows children by relation only and then fails on a
+# child it has already deleted, leaving the Catalog undeletable. That needs the FDP fix in the
+# markwilkinson/FAIRDataPoint fork (AbstractMetadataService.delete); see ERDERA_vs_HealthRI_report.md.
 catalog.children <<
   FDP::ResourceChild.new(
     resourceDefinitionUuid: resources.find { |r| r.name == 'ERDERA Biobank' }.uuid,
-    relationUri: 'http://purl.org/dc/terms/hasPart',
+    relationUri: 'http://www.w3.org/ns/dcat#dataset',
     listViewTitle: 'ERDERA Biobanks',
     listViewTagsUri: 'http://www.w3.org/ns/dcat#theme'
   )
@@ -340,7 +405,7 @@ catalog.children <<
 catalog.children <<
   FDP::ResourceChild.new(
     resourceDefinitionUuid: resources.find { |r| r.name == 'ERDERA Patient Registry' }.uuid,
-    relationUri: 'http://purl.org/dc/terms/hasPart',
+    relationUri: 'http://www.w3.org/ns/dcat#dataset',
     listViewTitle: 'ERDERA Patient Registries',
     listViewTagsUri: 'http://www.w3.org/ns/dcat#theme'
   )

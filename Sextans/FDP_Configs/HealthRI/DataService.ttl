@@ -1,0 +1,378 @@
+@prefix adms: <http://www.w3.org/ns/adms#> .
+@prefix dash: <http://datashapes.org/dash#> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dcatap: <http://data.europa.eu/r5r/> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix healthdcatap: <http://healthdataportal.eu/ns/health#> .
+@prefix hrishapes: <http://data.health-ri.nl/core/p2/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix vcard: <http://www.w3.org/2006/vcard/ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+hrishapes:DataServiceShape a sh:NodeShape ;
+    rdfs:label "DataService"@en ;
+    sh:property <http://data.health-ri.nl/core/p2/DataServiceShape#adms:identifier>,
+        <http://data.health-ri.nl/core/p2/DataServiceShape#dcat:contactPoint>,
+        <http://data.health-ri.nl/core/p2/DataServiceShape#dcat:endpointDescription>,
+        <http://data.health-ri.nl/core/p2/DataServiceShape#dcat:endpointURL>,
+        <http://data.health-ri.nl/core/p2/DataServiceShape#dcat:keyword>,
+        <http://data.health-ri.nl/core/p2/DataServiceShape#dcat:landingPage>,
+        <http://data.health-ri.nl/core/p2/DataServiceShape#dcat:servesDataset>,
+        <http://data.health-ri.nl/core/p2/DataServiceShape#dcat:theme>,
+        <http://data.health-ri.nl/core/p2/DataServiceShape#dcatap:applicableLegislation>,
+        <http://data.health-ri.nl/core/p2/DataServiceShape#dcatap:hvdCategory>,
+        <http://data.health-ri.nl/core/p2/DataServiceShape#dct:accessRights>,
+        <http://data.health-ri.nl/core/p2/DataServiceShape#dct:conformsTo>,
+        <http://data.health-ri.nl/core/p2/DataServiceShape#dct:creator>,
+        <http://data.health-ri.nl/core/p2/DataServiceShape#dct:description>,
+        <http://data.health-ri.nl/core/p2/DataServiceShape#dct:format>,
+        <http://data.health-ri.nl/core/p2/DataServiceShape#dct:identifier>,
+        <http://data.health-ri.nl/core/p2/DataServiceShape#dct:language>,
+        <http://data.health-ri.nl/core/p2/DataServiceShape#dct:license>,
+        <http://data.health-ri.nl/core/p2/DataServiceShape#dct:modified>,
+        <http://data.health-ri.nl/core/p2/DataServiceShape#dct:publisher>,
+        <http://data.health-ri.nl/core/p2/DataServiceShape#dct:rights>,
+        <http://data.health-ri.nl/core/p2/DataServiceShape#dct:title> ;
+    sh:targetClass dcat:DataService .
+
+hrishapes:aux-AgentShape a owl:Ontology ;
+    rdfs:label "Excel template for Agent class"@en ;
+    dct:description "This is an excel template for Agent class in Health RI Core plateau 2."@en ;
+    rdfs:comment "Excel template for Agent class"@en ;
+    owl:versionInfo "0.1" .
+
+hrishapes:aux-DataServiceShape a owl:Ontology ;
+    rdfs:label "Excel template for DataService class"@en ;
+    dct:description "This is an excel template for DataService class in Health RI Core plateau 2."@en ;
+    rdfs:comment "Excel template for DataService class"@en ;
+    owl:versionInfo "0.1" .
+
+hrishapes:aux-IdentifierShape a owl:Ontology ;
+    rdfs:label "Excel template for Identifier class"@en ;
+    dct:description "This is an excel template for Identifier class in Health RI Core plateau 2."@en ;
+    rdfs:comment "Excel template for Identifier class"@en ;
+    owl:versionInfo "0.1" .
+
+hrishapes:aux-KindShape a owl:Ontology ;
+    rdfs:label "Excel template for Kind class"@en ;
+    dct:description "This is an excel template for Kind class in Health RI Core plateau 2."@en ;
+    rdfs:comment "Excel template for Kind class"@en ;
+    owl:versionInfo "0.1" .
+
+<http://data.health-ri.nl/core/p2/AgentShape#dct:identifier> dash:editor dash:TextFieldEditor ;
+    dash:viewer dash:LiteralViewer ;
+    sh:description "An unambiguous reference to the resource within a given context."@en ;
+    sh:minCount 1 ;
+    sh:name "identifier"@en ;
+    sh:nodeKind sh:Literal ;
+    sh:path dct:identifier .
+
+<http://data.health-ri.nl/core/p2/AgentShape#dct:spatial> dash:editor dash:URIEditor ;
+    dash:viewer dash:LabelViewer ;
+    sh:description "Spatial characteristics of the resource."@en ;
+    sh:name "country"@en ;
+    sh:nodeKind sh:IRI ;
+    sh:path dct:spatial .
+
+<http://data.health-ri.nl/core/p2/AgentShape#dct:type> dash:editor dash:URIEditor ;
+    dash:viewer dash:LabelViewer ;
+    sh:description "The nature or genre of the resource."@en ;
+    sh:maxCount 1 ;
+    sh:name "type"@en ;
+    sh:nodeKind sh:IRI ;
+    sh:path dct:type .
+
+<http://data.health-ri.nl/core/p2/AgentShape#foaf:homepage> dash:editor dash:URIEditor ;
+    dash:viewer dash:URIViewer ;
+    sh:description "A homepage for some thing."@en ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "URL"@en ;
+    sh:nodeKind sh:IRI ;
+    sh:path foaf:homepage .
+
+<http://data.health-ri.nl/core/p2/AgentShape#foaf:mbox> dash:editor dash:URIEditor ;
+    dash:viewer dash:URIViewer ;
+    sh:description "An email address via which contact can be made. This property SHOULD be used to provide the email address of the Agent, specified using the fully qualified mailto: URI scheme defined in RFC 6068. The email SHOULD be used to establish a communication channel to the agent."@en ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "email"@en ;
+    sh:nodeKind sh:IRI ;
+    sh:path foaf:mbox ;
+    sh:pattern "^mailto:.+@.+\\..+$" .
+
+<http://data.health-ri.nl/core/p2/AgentShape#foaf:name> dash:editor dash:TextFieldEditor ;
+    dash:viewer dash:LiteralViewer ;
+    sh:description "A name for some thing."@en ;
+    sh:minCount 1 ;
+    sh:name "name"@en ;
+    sh:nodeKind sh:Literal ;
+    sh:path foaf:name ;
+    sh:uniqueLang true .
+
+<http://data.health-ri.nl/core/p2/AgentShape#healthdcatap:publishernote> dash:editor dash:TextAreaEditor ;
+    dash:viewer dash:LiteralViewer ;
+    sh:description "A description of the publisher's activities."@en ;
+    sh:maxCount 1 ;
+    sh:name "publisher note"@en ;
+    sh:nodeKind sh:Literal ;
+    sh:path healthdcatap:publishernote ;
+    sh:uniqueLang true .
+
+<http://data.health-ri.nl/core/p2/AgentShape#healthdcatap:publishertype> dash:editor dash:URIEditor ;
+    dash:viewer dash:LabelViewer ;
+    sh:description "A type of organisation that makes the Dataset available."@en ;
+    sh:maxCount 1 ;
+    sh:name "publisher type"@en ;
+    sh:nodeKind sh:IRI ;
+    sh:path healthdcatap:publishertype .
+
+<http://data.health-ri.nl/core/p2/DataServiceShape#adms:identifier> dash:editor dash:BlankNodeEditor ;
+    dash:viewer dash:DetailsViewer ;
+    sh:description "Links a resource to an adms:Identifier class."@en ;
+    sh:name "other identifier"@en ;
+    sh:node hrishapes:IdentifierShape ;
+    sh:path adms:identifier .
+
+<http://data.health-ri.nl/core/p2/DataServiceShape#dcat:contactPoint> dash:editor dash:BlankNodeEditor ;
+    dash:viewer dash:DetailsViewer ;
+    sh:description "Relevant contact information for the catalogued resource."@en ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "contact point"@en ;
+    sh:node hrishapes:KindShape ;
+    sh:path dcat:contactPoint .
+
+<http://data.health-ri.nl/core/p2/DataServiceShape#dcat:endpointDescription> dash:editor dash:URIEditor ;
+    dash:viewer dash:URIViewer ;
+    sh:description "A description of the services available via the endpoints, including their operations, parameters, etc."@en ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "endpoint description"@en ;
+    sh:nodeKind sh:IRI ;
+    sh:path dcat:endpointDescription .
+
+<http://data.health-ri.nl/core/p2/DataServiceShape#dcat:endpointURL> dash:editor dash:URIEditor ;
+    dash:viewer dash:URIViewer ;
+    sh:description "The root location or primary endpoint of the service (a Web-resolvable IRI)."@en ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "endpoint URL"@en ;
+    sh:nodeKind sh:IRI ;
+    sh:path dcat:endpointURL .
+
+<http://data.health-ri.nl/core/p2/DataServiceShape#dcat:keyword> dash:editor dash:TextFieldEditor ;
+    dash:viewer dash:LiteralViewer ;
+    sh:description "A keyword or tag describing the resource."@en ;
+    sh:name "keyword"@en ;
+    sh:nodeKind sh:Literal ;
+    sh:path dcat:keyword .
+
+<http://data.health-ri.nl/core/p2/DataServiceShape#dcat:landingPage> dash:editor dash:URIEditor ;
+    dash:viewer dash:URIViewer ;
+    sh:description "A Web page that can be navigated to in a Web browser to gain access to the catalogue, a dataset, its distributions and/or additional information."@en ;
+    sh:name "landing page"@en ;
+    sh:nodeKind sh:IRI ;
+    sh:path dcat:landingPage .
+
+<http://data.health-ri.nl/core/p2/DataServiceShape#dcat:servesDataset> dash:editor dash:URIEditor ;
+    dash:viewer dash:URIViewer ;
+    sh:description "A collection of data that this data service can distribute."@en ;
+    sh:name "serves dataset"@en ;
+    sh:nodeKind sh:IRI ;
+    sh:path dcat:servesDataset .
+
+<http://data.health-ri.nl/core/p2/DataServiceShape#dcat:theme> dash:editor dash:URIEditor ;
+    dash:viewer dash:LabelViewer ;
+    sh:defaultValue <http://publications.europa.eu/resource/authority/data-theme/HEAL> ;
+    sh:description "A main category of the resource. A resource can have multiple themes."@en ;
+    sh:minCount 1 ;
+    sh:name "theme"@en ;
+    sh:nodeKind sh:IRI ;
+    sh:path dcat:theme .
+
+<http://data.health-ri.nl/core/p2/DataServiceShape#dcatap:applicableLegislation> dash:editor dash:URIEditor ;
+    dash:viewer dash:URIViewer ;
+    sh:description "The legislation that is applicable to this resource."@en ;
+    sh:name "applicable legislation"@en ;
+    sh:nodeKind sh:IRI ;
+    sh:path dcatap:applicableLegislation .
+
+<http://data.health-ri.nl/core/p2/DataServiceShape#dcatap:hvdCategory> dash:editor dash:URIEditor ;
+    dash:viewer dash:URIViewer ;
+    sh:description "A data category defined in the High Value Dataset Implementing Regulation."@en ;
+    sh:name "HVD Category"@en ;
+    sh:nodeKind sh:IRI ;
+    sh:path dcatap:hvdCategory .
+
+<http://data.health-ri.nl/core/p2/DataServiceShape#dct:accessRights> dash:editor dash:URIEditor ;
+    dash:viewer dash:URIViewer ;
+    sh:description "Information about who can access the resource or an indication of its security status."@en ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "access rights"@en ;
+    sh:nodeKind sh:IRI ;
+    sh:path dct:accessRights .
+
+<http://data.health-ri.nl/core/p2/DataServiceShape#dct:conformsTo> dash:editor dash:URIEditor ;
+    dash:viewer dash:URIViewer ;
+    sh:description "An established standard to which the described resource conforms."@en ;
+    sh:name "application profile"@en ;
+    sh:nodeKind sh:IRI ;
+    sh:path dct:conformsTo .
+
+<http://data.health-ri.nl/core/p2/DataServiceShape#dct:creator> dash:editor dash:BlankNodeEditor ;
+    dash:viewer dash:DetailsViewer ;
+    sh:description "An entity responsible for making the resource."@en ;
+    sh:name "creator"@en ;
+    sh:node hrishapes:AgentShape ;
+    sh:path dct:creator .
+
+<http://data.health-ri.nl/core/p2/DataServiceShape#dct:description> dash:editor dash:TextAreaEditor ;
+    dash:viewer dash:LiteralViewer ;
+    sh:description "An account of the resource."@en ;
+    sh:minCount 1 ;
+    sh:name "description"@en ;
+    sh:nodeKind sh:Literal ;
+    sh:path dct:description ;
+    sh:uniqueLang true .
+
+<http://data.health-ri.nl/core/p2/DataServiceShape#dct:format> dash:editor dash:URIEditor ;
+    dash:viewer dash:LabelViewer ;
+    sh:description "The file format, physical medium, or dimensions of the resource."@en ;
+    sh:name "format"@en ;
+    sh:nodeKind sh:IRI ;
+    sh:path dct:format .
+
+<http://data.health-ri.nl/core/p2/DataServiceShape#dct:identifier> dash:editor dash:TextFieldEditor ;
+    dash:viewer dash:LiteralViewer ;
+    sh:description "An unambiguous reference to the resource within a given context."@en ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "identifier"@en ;
+    sh:nodeKind sh:Literal ;
+    sh:path dct:identifier .
+
+<http://data.health-ri.nl/core/p2/DataServiceShape#dct:language> dash:editor dash:URIEditor ;
+    dash:viewer dash:LabelViewer ;
+    sh:description "A language of the resource."@en ;
+    sh:name "language"@en ;
+    sh:nodeKind sh:IRI ;
+    sh:path dct:language .
+
+<http://data.health-ri.nl/core/p2/DataServiceShape#dct:license> dash:editor dash:URIEditor ;
+    dash:viewer dash:URIViewer ;
+    sh:description "A legal document giving official permission to do something with the resource."@en ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "licence"@en ;
+    sh:nodeKind sh:IRI ;
+    sh:path dct:license .
+
+<http://data.health-ri.nl/core/p2/DataServiceShape#dct:modified> dash:editor dash:DateTimePickerEditor ;
+    dash:viewer dash:LiteralViewer ;
+    sh:datatype xsd:dateTime ;
+    sh:description "Date on which the resource was changed."@en ;
+    sh:maxCount 1 ;
+    sh:name "modification date"@en ;
+    sh:nodeKind sh:Literal ;
+    sh:path dct:modified ;
+    sh:pattern "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$" .
+
+<http://data.health-ri.nl/core/p2/DataServiceShape#dct:publisher> dash:editor dash:BlankNodeEditor ;
+    dash:viewer dash:DetailsViewer ;
+    sh:description "An entity responsible for making the resource available."@en ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "publisher"@en ;
+    sh:node hrishapes:AgentShape ;
+    sh:path dct:publisher .
+
+<http://data.health-ri.nl/core/p2/DataServiceShape#dct:rights> dash:editor dash:URIEditor ;
+    dash:viewer dash:URIViewer ;
+    sh:description "Information about rights held in and over the resource."@en ;
+    sh:name "rights"@en ;
+    sh:nodeKind sh:IRI ;
+    sh:path dct:rights .
+
+<http://data.health-ri.nl/core/p2/DataServiceShape#dct:title> dash:editor dash:TextFieldEditor ;
+    dash:viewer dash:LiteralViewer ;
+    sh:description "A name given to the resource."@en ;
+    sh:minCount 1 ;
+    sh:name "title"@en ;
+    sh:nodeKind sh:Literal ;
+    sh:path dct:title ;
+    sh:uniqueLang true .
+
+hrishapes:IdentifierShape a sh:NodeShape ;
+    rdfs:label "Identifier"@en ;
+    sh:property <http://data.health-ri.nl/core/p2/IdentifierShape#adms:schemaAgency>,
+        <http://data.health-ri.nl/core/p2/IdentifierShape#skos:notation> ;
+    sh:targetClass adms:Identifier .
+
+<http://data.health-ri.nl/core/p2/IdentifierShape#adms:schemaAgency> dash:editor dash:TextFieldEditor ;
+    dash:viewer dash:LiteralViewer ;
+    sh:description "The name of the agency that issued the identifier."@en ;
+    sh:maxCount 1 ;
+    sh:name "schema agency"@en ;
+    sh:nodeKind sh:Literal ;
+    sh:path adms:schemaAgency .
+
+<http://data.health-ri.nl/core/p2/IdentifierShape#skos:notation> dash:editor dash:TextFieldEditor ;
+    dash:viewer dash:LiteralViewer ;
+    sh:description "A string that is an identifier in the context of the identifier scheme referenced by its datatype."@en ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "notation"@en ;
+    sh:nodeKind sh:Literal ;
+    sh:path skos:notation .
+
+hrishapes:KindShape a sh:NodeShape ;
+    rdfs:label "Kind"@en ;
+    sh:property <http://data.health-ri.nl/core/p2/KindShape#vcard:fn>,
+        <http://data.health-ri.nl/core/p2/KindShape#vcard:hasEmail>,
+        <http://data.health-ri.nl/core/p2/KindShape#vcard:hasURL> ;
+    sh:targetClass vcard:Kind .
+
+<http://data.health-ri.nl/core/p2/KindShape#vcard:fn> dash:editor dash:TextFieldEditor ;
+    dash:viewer dash:LiteralViewer ;
+    sh:datatype xsd:string ;
+    sh:description "The formatted text corresponding to the name of the object."@en ;
+    sh:maxCount 1 ;
+    sh:name "formatted name"@en ;
+    sh:nodeKind sh:Literal ;
+    sh:path vcard:fn .
+
+<http://data.health-ri.nl/core/p2/KindShape#vcard:hasEmail> dash:editor dash:URIEditor ;
+    dash:viewer dash:URIViewer ;
+    sh:description "To specify the electronic mail address for communication with the object."@en ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "has email"@en ;
+    sh:nodeKind sh:IRI ;
+    sh:path vcard:hasEmail ;
+    sh:pattern "^mailto:.+@.+\\..+$" .
+
+<http://data.health-ri.nl/core/p2/KindShape#vcard:hasURL> dash:editor dash:URIEditor ;
+    dash:viewer dash:URIViewer ;
+    sh:description "To specify a uniform resource locator associated with the object."@en ;
+    sh:name "contact page"@en ;
+    sh:nodeKind sh:IRI ;
+    sh:path vcard:hasURL .
+
+hrishapes:AgentShape a sh:NodeShape ;
+    rdfs:label "Agent"@en ;
+    sh:property <http://data.health-ri.nl/core/p2/AgentShape#dct:identifier>,
+        <http://data.health-ri.nl/core/p2/AgentShape#dct:spatial>,
+        <http://data.health-ri.nl/core/p2/AgentShape#dct:type>,
+        <http://data.health-ri.nl/core/p2/AgentShape#foaf:homepage>,
+        <http://data.health-ri.nl/core/p2/AgentShape#foaf:mbox>,
+        <http://data.health-ri.nl/core/p2/AgentShape#foaf:name>,
+        <http://data.health-ri.nl/core/p2/AgentShape#healthdcatap:publishernote>,
+        <http://data.health-ri.nl/core/p2/AgentShape#healthdcatap:publishertype> ;
+    sh:targetClass foaf:Agent .
+

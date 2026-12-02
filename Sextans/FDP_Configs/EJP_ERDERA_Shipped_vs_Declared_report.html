@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ERDERA vs EJP-RD v1.0</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f6f7f9;
+    --text: #1d2330;
+    --muted: #5b6473;
+    --border: #d9dde4;
+    --accent: #2f5fa8;
+    --accent-soft: #e8eef8;
+    --warn: #8a5a00;
+    --warn-soft: #fdf3df;
+    --code-bg: #eef0f4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15181e;
+      --surface: #1d2129;
+      --text: #e3e6ec;
+      --muted: #9aa3b2;
+      --border: #333a46;
+      --accent: #8fb3ec;
+      --accent-soft: #1f2a3d;
+      --warn: #f0c46b;
+      --warn-soft: #2e2615;
+      --code-bg: #262b35;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #15181e;
+    --surface: #1d2129;
+    --text: #e3e6ec;
+    --muted: #9aa3b2;
+    --border: #333a46;
+    --accent: #8fb3ec;
+    --accent-soft: #1f2a3d;
+    --warn: #f0c46b;
+    --warn-soft: #2e2615;
+    --code-bg: #262b35;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  main { max-width: 960px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 1.9rem; line-height: 1.25; margin: 0 0 8px; }
+  h2 { font-size: 1.35rem; margin: 48px 0 12px; padding-top: 16px; border-top: 1px solid var(--border); }
+  h3 { font-size: 1.1rem; margin: 28px 0 8px; }
+  p, ul, ol { margin: 0 0 14px; }
+  li { margin-bottom: 6px; }
+  a { color: var(--accent); }
+  code {
+    font: 0.88em/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: var(--code-bg);
+    padding: 1px 5px;
+    border-radius: 4px;
+    overflow-wrap: anywhere;
+  }
+  .subtitle { color: var(--muted); margin-bottom: 24px; }
+  .callout {
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    padding: 12px 16px;
+    border-radius: 4px;
+    margin: 16px 0;
+  }
+  .callout.warn { background: var(--warn-soft); border-left-color: var(--warn); }
+  .callout p:last-child, .callout ul:last-child { margin-bottom: 0; }
+  .sides { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; margin: 16px 0; }
+  @media (max-width: 640px) { .sides { grid-template-columns: 1fr; } }
+  .side { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 14px 16px; }
+  .side h3 { margin-top: 0; }
+  .side p:last-child { margin-bottom: 0; }
+  .table-wrap { overflow-x: auto; margin: 12px 0 18px; border: 1px solid var(--border); border-radius: 6px; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  th { background: var(--surface); font-weight: 600; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .em { font-weight: 600; }
+  footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.9rem; }
+  @media print {
+    main { max-width: none; padding: 0; }
+    h2 { break-after: avoid; }
+    .table-wrap { overflow: visible; border: none; }
+    tr { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<h1>ERDERA SHACL vs. EJP-RD v1.0 ShEx — Comparison Report</h1>
+<p class="subtitle">First generated 2026-09-24 · revised 2026-12-01</p>
+
+<p><strong>Purpose:</strong> Before the HealthDCAT-AP transition analysis, this sets out a shared starting point between you and your colleague: where does the metadata model an ERDERA FDP actually <strong>enforces</strong> differ from the <strong>EJP-RD v1.0</strong> model it grew out of?</p>
+
+<div class="sides">
+  <div class="side">
+    <h3>EJP-RD v1.0</h3>
+    <p>The published EJP-RD v1.0 ShEx specification (<a href="https://github.com/ejp-rd-vp/resource-metadata-schema">ejp-rd-vp/resource-metadata-schema</a>), as transcribed in columns 1–5 (source class, property, label, ShEx cardinality, ShEx range), rows 4–39, of <code>EJPRD v1 Metadata Model vs HealthDCAT-AP v7(EJP_to_HealthDCAT_R7).csv</code>.</p>
+    <p>This is a fixed release of the model, not a description of what ERDERA ships. Where ERDERA differs from it, the specification is not "wrong" or "stale"; the two have simply diverged. The transcription in the CSV has not been re-checked against the ShEx source for this report.</p>
+  </div>
+  <div class="side">
+    <h3>ERDERA</h3>
+    <p>What a freshly configured ERDERA FDP enforces: the SHACL in <code>ERDERA_Base/Schemas/</code>, combined with the schema inheritance that <code>ERDERA_Base/do_erdera_configuration.rb</code> and the stock FDP set up between them (§1).</p>
+  </div>
+</div>
+
+<p>A difference is reported as a difference. It is called deliberate only where there is evidence for that, such as a code comment or a DCAT rule. Otherwise, whether it was intended is an open question for §5.</p>
+
+<p>Row-by-row detail is in the companion file <code>EJP_ERDERA_Shipped_vs_Declared_comparison.csv</code> in this folder. Row numbers in this report are the mapping CSV's row numbers.</p>
+
+<h2>1. How ERDERA's effective shapes are assembled</h2>
+
+<p>An FDP validates a record against its schema <strong>plus every schema that schema extends</strong>. The script replaces the stock Resource schema with <code>resource.shacl</code>, so every schema that extends Resource inherits the ERDERA Resource requirements.</p>
+
+<div class="table-wrap"><table>
+  <thead><tr><th>FDP schema</th><th>Definition installed by the script</th><th>Extends</th></tr></thead>
+  <tbody>
+    <tr><td>Resource</td><td><code>resource.shacl</code></td><td>—</td></tr>
+    <tr><td>Dataset</td><td><code>dataset.shacl</code></td><td>Resource (stock FDP wiring)</td></tr>
+    <tr><td>Data Service</td><td><code>data-service.shacl</code></td><td>Resource (stock FDP wiring)</td></tr>
+    <tr><td>Catalog</td><td><code>catalog.shacl</code></td><td>Resource (stock FDP wiring)</td></tr>
+    <tr><td>Biobank, Patient Registry, Guideline</td><td><code>biobank.shacl</code>, <code>patient-registry.shacl</code>, <code>guideline.shacl</code></td><td>Resource (set by the script)</td></tr>
+    <tr><td>Distribution</td><td><code>distribution.shacl</code></td><td><span class="em">nothing</span> — the script removes the stock Resource parent</td></tr>
+  </tbody>
+</table></div>
+
+<div class="callout">
+  <p><strong>Distribution does not extend Resource.</strong> In DCAT 3, <code>dcat:Distribution</code> is not a subclass of <code>dcat:Resource</code>, and inheriting the ERDERA Resource shape would force theme, keyword, language, publisher and contactPoint onto every Distribution. DCAT 3 does define title, description and license directly on Distribution, though, so <code>distribution.shacl</code> declares them itself (§1b).</p>
+</div>
+
+<h3>1a. Resource-level properties (apply to every schema above except Distribution)</h3>
+
+<div class="table-wrap"><table>
+  <thead><tr><th>Property</th><th>ERDERA cardinality</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>dct:title</td><td>1..1</td><td>mandatory, exactly one</td></tr>
+    <tr><td>dct:description</td><td>1..1</td><td>mandatory, exactly one (code comment: "updated to mandatory")</td></tr>
+    <tr><td>dcat:landingPage</td><td>0..1</td><td>optional</td></tr>
+    <tr><td>ejp:vpConnection</td><td>0..1</td><td>optional; when present, <code>ejp:VPDiscoverable</code> is the only valid value</td></tr>
+    <tr><td>dcat:theme</td><td>1..*</td><td>mandatory, at least one</td></tr>
+    <tr><td>dcat:keyword</td><td>1..*</td><td>mandatory, at least one</td></tr>
+    <tr><td>foaf:logo</td><td>0..1</td><td>optional</td></tr>
+    <tr><td>dcat:version</td><td>0..1</td><td>optional</td></tr>
+    <tr><td>dct:identifier</td><td>0..1</td><td>optional</td></tr>
+    <tr><td>dct:language</td><td>1..1</td><td>mandatory, exactly one</td></tr>
+    <tr><td>dct:license</td><td>1..1</td><td>mandatory, exactly one</td></tr>
+    <tr><td>dct:accessRights</td><td>0..1</td><td>optional</td></tr>
+    <tr><td>dct:publisher → OrgShape</td><td>1..1</td><td>mandatory, exactly one</td></tr>
+    <tr><td>dcat:contactPoint → AgentShape</td><td>1..1</td><td>mandatory, exactly one</td></tr>
+    <tr><td>odrl:hasPolicy</td><td>0..1</td><td>optional</td></tr>
+    <tr><td>dct:issued / dct:modified</td><td>0..1 each</td><td>optional</td></tr>
+  </tbody>
+</table></div>
+
+<p><code>OrgShape</code> (the <code>dct:publisher</code> target) additionally requires <code>foaf:name</code> (1..1), <code>dct:description</code> (1..1) and <code>dcat:landingPage</code> (1..1, mandatory). EJP-RD v1.0 has none of these sub-requirements.</p>
+
+<h3>1b. Distribution properties (<code>distribution.shacl</code>)</h3>
+
+<ul>
+  <li><strong>Mandatory:</strong> dct:title (1..1), dct:license (1..1), dcat:accessURL (1..*), dct:format (1..1), dct:rights (1..1), dcat:byteSize (1..1).</li>
+  <li><strong>Optional:</strong> dct:description (0..1, as in Health-RI; the ERDERA Benchmarking Algorithm treats a Distribution without a description as an accepted special case), ejp:vpConnection (0..1, <code>VPDiscoverable</code> only), plus the rest of the DCAT 3 Distribution properties: dcat:downloadURL, dcat:mediaType, dcat:compressFormat, dcat:packageFormat, dct:conformsTo, dct:accessRights, odrl:hasPolicy, dcat:spatialResolutionInMeters, dcat:temporalResolution, dct:issued, dct:modified.</li>
+  <li><code>dcat:accessService</code> is not in the shape. The script links Distribution to the "ERDERA Dataset Data Service" as an FDP child relation via <code>dcat:accessService</code>, so the FDP manages that link itself.</li>
+</ul>
+
+<h2>2. FDPs configured before the 2026-12-01 script fix</h2>
+
+<p>Until 2026-12-01, <code>do_erdera_configuration.rb</code> installed neither <code>distribution.shacl</code> nor <code>catalog.shacl</code>. On an ERDERA FDP configured before then:</p>
+
+<ul>
+  <li>Distributions are validated against the <strong>stock FDP Distribution schema</strong> (accessURL 0..1, downloadURL 0..1, mediaType 1..1 as a literal, format/byteSize optional), <strong>plus the full ERDERA Resource shape</strong> through the stock Resource parent. So every Distribution must have theme, keyword, language, publisher and contactPoint, and neither URL is required.</li>
+  <li>Catalog uses the stock Catalog schema, without the optional <code>foaf:homePage</code>. This difference is minor.</li>
+</ul>
+
+<div class="callout warn">
+  <p>The configuration script is meant to run only once per FDP, so the fix reaches <strong>new installs only</strong>. Existing ERDERA FDPs need their Distribution and Catalog schemas updated separately (§5, item 6). This description comes from reading the FDP source (<code>Migration_0012_MetadataSchemas</code>: every stock schema except Resource extends Resource). It should be confirmed by checking a running ERDERA FDP's Distribution schema in the admin UI.</p>
+</div>
+
+<h2>3. Summary of differences (36 EJP-RD v1.0 rows, 4–39)</h2>
+
+<div class="table-wrap"><table>
+  <thead><tr><th>Category</th><th>Rows</th><th>Count</th></tr></thead>
+  <tbody>
+    <tr><td>Same</td><td>4, 6, 8, 11, 12, 14–18, 23, 28, 32, 36</td><td class="num">14</td></tr>
+    <tr><td>Same cardinality; ERDERA range is stricter (publisher → OrgShape)</td><td>10, 38</td><td class="num">2</td></tr>
+    <tr><td>ERDERA stricter</td><td>5, 7, 20, 24, 27, 33</td><td class="num">6</td></tr>
+    <tr><td>ERDERA looser</td><td>34, 35</td><td class="num">2</td></tr>
+    <tr><td>Predicate changed, and ERDERA looser</td><td>9, 37</td><td class="num">2</td></tr>
+    <tr><td>Predicate changed or replaced</td><td>19, 22</td><td class="num">2</td></tr>
+    <tr><td>Access/download URL semantics changed</td><td>25, 26</td><td class="num">2</td></tr>
+    <tr><td>Not in ERDERA SHACL</td><td>13, 21, 29, 30, 31, 39</td><td class="num">6</td></tr>
+  </tbody>
+</table></div>
+
+<p>In SHACL, a property that is absent from a shape is still <em>accepted</em> in the data; the FDP's editing form just won't offer the field. So "not in ERDERA SHACL" matters most where EJP-RD v1.0 makes the property <strong>mandatory</strong> (rows 13 and 39).</p>
+
+<h3>3a. ERDERA stricter</h3>
+
+<div class="table-wrap"><table>
+  <thead><tr><th>Row</th><th>Class</th><th>Property</th><th>EJP-RD v1.0</th><th>ERDERA</th></tr></thead>
+  <tbody>
+    <tr><td class="num">5</td><td>dcat:Dataset</td><td>dct:description</td><td>0..*</td><td class="em">1..1</td></tr>
+    <tr><td class="num">7</td><td>dcat:Dataset</td><td>dcat:keyword</td><td>0..*</td><td class="em">1..*</td></tr>
+    <tr><td class="num">20</td><td>foaf:Organisation</td><td>dct:description</td><td>0..*</td><td class="em">1..1</td></tr>
+    <tr><td class="num">24</td><td>dcat:Distribution</td><td>dct:description</td><td>0..*</td><td><span class="em">0..1</span> (max only)</td></tr>
+    <tr><td class="num">27</td><td>dcat:Distribution</td><td>dcat:mediaType</td><td>0..* (string)</td><td class="em">0..1 (IRI)</td></tr>
+    <tr><td class="num">33</td><td>dcat:DataService</td><td>dct:description</td><td>0..*</td><td class="em">1..1</td></tr>
+  </tbody>
+</table></div>
+
+<div class="callout warn">
+  <p>On the Resource shape, the <code># updated to mandatory</code> comment on <code>dct:description</code> shows that making it mandatory was deliberate. Nothing in the code says whether the <code>maxCount 1</code> was. <strong>This matters for the transition:</strong> HealthDCAT-AP R7 allows <code>dct:description</code> 1..* (and <code>dct:title</code> 1..*), for example one value per language. ERDERA's <code>maxCount 1</code> would reject an R7-conformant record with several descriptions or titles.</p>
+</div>
+
+<h3>3b. ERDERA looser</h3>
+
+<div class="table-wrap"><table>
+  <thead><tr><th>Row</th><th>Class</th><th>Property</th><th>EJP-RD v1.0</th><th>ERDERA</th></tr></thead>
+  <tbody>
+    <tr><td class="num">34</td><td>dcat:DataService</td><td>dcat:endpointURL</td><td class="em">1</td><td>0..1</td></tr>
+    <tr><td class="num">35</td><td>dcat:DataService</td><td>dcat:servesDataset</td><td class="em">1</td><td>0..1 (explicit <code>sh:minCount 0</code>)</td></tr>
+    <tr><td class="num">9, 37</td><td>dcat:Dataset, dcat:DataService</td><td>dct:hasVersion → dcat:version</td><td class="em">1</td><td>0..1</td></tr>
+  </tbody>
+</table></div>
+
+<p>There is no evidence either way on whether these were intended.</p>
+
+<h3>3c. Predicate changes</h3>
+
+<div class="table-wrap"><table>
+  <thead><tr><th>Row</th><th>Class</th><th>EJP-RD v1.0</th><th>ERDERA</th><th>Cardinality</th></tr></thead>
+  <tbody>
+    <tr><td class="num">9, 37</td><td>Dataset, DataService</td><td><code>dct:hasVersion</code></td><td><code>dcat:version</code> (DCAT 3)</td><td>1 → 0..1</td></tr>
+    <tr><td class="num">19</td><td>foaf:Organisation</td><td><code>dct:title</code></td><td><code>foaf:name</code></td><td>1..1 both</td></tr>
+    <tr><td class="num">22</td><td>foaf:Organisation</td><td><code>foaf:page</code></td><td>nearest equivalent: <code>dcat:landingPage</code> (different predicate)</td><td>1 → 1..1</td></tr>
+  </tbody>
+</table></div>
+
+<h3>3d. In EJP-RD v1.0 but not in ERDERA SHACL</h3>
+
+<div class="table-wrap"><table>
+  <thead><tr><th>Row</th><th>Class</th><th>Property</th><th>EJP-RD v1.0 cardinality</th><th>Note</th></tr></thead>
+  <tbody>
+    <tr><td class="num">13</td><td>dcat:Dataset</td><td><code>sio:SIO_000001</code> (related EJP resource)</td><td class="em">1</td><td>no equivalent in ERDERA</td></tr>
+    <tr><td class="num">21</td><td>foaf:Organisation</td><td><code>dct:spatial</code> (location)</td><td>0..*</td><td></td></tr>
+    <tr><td class="num">29</td><td>dcat:Distribution</td><td><code>dct:hasVersion</code></td><td>1</td><td>DCAT 3 lists no version property on Distribution</td></tr>
+    <tr><td class="num">30</td><td>dcat:Distribution</td><td><code>dct:publisher</code></td><td>1</td><td>DCAT 3 does not define publisher on Distribution</td></tr>
+    <tr><td class="num">31</td><td>dcat:Distribution</td><td><code>dct:isPartOf</code></td><td>0..*</td><td>the FDP writes the child→parent link itself</td></tr>
+    <tr><td class="num">39</td><td>dcat:DataService</td><td><code>dct:conformsTo</code></td><td class="em">1</td><td>exists only commented out in <code>resource.shacl</code></td></tr>
+  </tbody>
+</table></div>
+
+<h3>3e. Distribution access/download URLs</h3>
+
+<p>EJP-RD v1.0 treats <code>accessURL</code> and <code>downloadURL</code> as alternatives ("choice"). ERDERA makes <code>accessURL</code> mandatory (1..*) and <code>downloadURL</code> an optional extra, which is the DCAT-AP pattern.</p>
+
+<h3>3f. ERDERA additions with no EJP-RD v1.0 counterpart</h3>
+
+<p>These are outside the 36 rows above, but worth knowing. ERDERA makes <code>dcat:landingPage</code> mandatory on Organisations (§1a), and makes <code>dct:format</code>, <code>dct:rights</code> and <code>dcat:byteSize</code> mandatory on every Distribution (§1b). EJP-RD v1.0 has none of these.</p>
+
+<h2>4. Not in scope here, but relevant context</h2>
+
+<p>Several <code>dataset.shacl</code> additions (<code>healthdcatap:healthCategory</code>, <code>dct:spatial</code>, <code>dpv:hasPersonalData</code>, <code>healthdcatap:healthTheme</code>, each with a fixed <code>sh:hasValue</code>) already implement HealthDCAT-AP R7 "ADD" rows that appear later in the mapping CSV (beyond row 39). They have no EJP-RD v1.0 counterpart, but they are useful forward coverage for the HealthDCAT-AP transition work.</p>
+
+<div class="callout warn">
+  <p><strong>Correction (2026-12-02):</strong> <code>healthCategory</code> and <code>healthTheme</code> do <strong>not</strong> yet implement the R7 properties. <code>dataset.shacl</code> binds <code>healthdcatap:</code> to <code>http://data.europa.eu/healthdcat-ap#</code>, whereas HealthDCAT-AP R7 (and Health-RI) use <code>http://healthdataportal.eu/ns/health#</code>. See §4.1 of <code>ERDERA_vs_HealthRI_report.md</code>. This was fixed for new installs the same day. The health properties are now optional on Dataset (not all ERDERA datasets are health data) and mandatory on Biobank and Patient Registry, which now extend Dataset.</p>
+</div>
+
+<h2>5. Questions to settle before the HealthDCAT-AP transition work</h2>
+
+<ol>
+  <li><strong>Which differences are intended?</strong> Go through §3a–§3d and mark each one as an intended ERDERA design choice or as drift to correct. Since EJP-RD v1.0 is a fixed release, the intended ERDERA model probably needs to be written down somewhere of its own. Where that should live, and who maintains it, is for you and your colleague to decide.</li>
+  <li><strong>The looser cases (§3b).</strong> Should <code>dcat:endpointURL</code> and <code>dcat:servesDataset</code> be mandatory again on Data Services?</li>
+  <li><strong>Missing mandatory properties (§3d).</strong> <code>sio:SIO_000001</code> and <code>dct:conformsTo</code> are both mandatory in EJP-RD v1.0. Are they still wanted?</li>
+  <li><strong>Single-valued title/description (§3a).</strong> Should <code>maxCount 1</code> be relaxed ahead of HealthDCAT-AP R7's 1..*?</li>
+  <li><strong>Mandatory Distribution fields (§3f).</strong> Should every Distribution really require <code>dct:format</code>, <code>dct:rights</code> and <code>dcat:byteSize</code>? For example, a Distribution whose accessURL is a Health Data Access Body landing page may have no meaningful byte size.</li>
+  <li><strong>Existing ERDERA FDPs (§2).</strong> Decide how already-configured FDPs get the new Distribution and Catalog schemas, for example a small one-off update script. Distribution records created under the old schema may then fail validation against the new one (for example, no accessURL).</li>
+  <li><strong>Check the v1.0 transcription.</strong> Spot-check columns 1–5 of the mapping CSV against the EJP-RD v1.0 ShEx source before relying on this report.</li>
+  <li><strong>Then compare ERDERA directly with the target profile.</strong> The target is the <strong>Health-RI metadata schema</strong>. Once 1–5 are settled, compare the ERDERA SHACL directly with the Health-RI SHACL (and with the HealthDCAT-AP R7 columns of the mapping CSV where useful), rather than going through EJP-RD v1.0. This report has not yet looked at the Health-RI schema itself.</li>
+</ol>
+
+<footer>
+  <p>First generated 2026-09-24. Revised 2026-12-01: the comparison is reframed as ERDERA SHACL vs. the EJP-RD v1.0 ShEx specification, not as "documentation drift". Two errors are corrected: Distribution had been treated as not inheriting Resource, and an inherited <code>dct:description</code> 1..1 had been described as exceeding HealthDCAT-AP R7's 1..*. The report now reflects the configuration-script fix that installs <code>distribution.shacl</code> (without a Resource parent) and <code>catalog.shacl</code>. Mark Wilkinson spotted the ambiguous use of "the documentation" that led to this revision, and specified the new Distribution shape's mandatory and optional properties.</p>
+</footer>
+
+</main>
+</body>
+</html>

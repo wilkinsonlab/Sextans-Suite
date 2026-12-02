@@ -2,10 +2,20 @@
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix dcat: <http://www.w3.org/ns/dcat#> .
 @prefix dct: <http://purl.org/dc/terms/> .
-@prefix healthdcatap: <http://data.europa.eu/healthdcat-ap#> .
+@prefix healthdcatap: <http://healthdataportal.eu/ns/health#> .
 @prefix adms: <http://www.w3.org/ns/adms#> .
 @prefix dpv: <https://w3id.org/dpv#> .
 @prefix dash: <http://datashapes.org/dash#> .
+@prefix hc: <https://hdeu-dcat.data.health.europa.eu/resource/authority/healthcategories/> .
+
+# NOTE: the FDP web client displays sh:name with lodash _.capitalize, which LOWER-CASES everything
+# after the first letter, so example IRIs go in sh:description (displayed unchanged), never in sh:name.
+# Not every ERDERA Dataset is health data (e.g. UniProt), so the health-related properties
+# below are OPTIONAL here. biobank.shacl and patient-registry.shacl (whose schemas extend this
+# one) make them mandatory for Biobanks and Patient Registries.
+# healthdcatap: is the HealthDCAT-AP namespace used by Release 7/8 and by Health-RI.
+# Health category values: EHDS Art. 51 Health Categories vocabulary (production host, as in
+# HealthDCAT-AP Release 8): https://hdeu-dcat.data.health.europa.eu/resource/authority/healthcategories
 
 :DatasetShape a sh:NodeShape ;
     sh:targetClass dcat:Dataset ;
@@ -25,15 +35,16 @@
     # ] , 
     [
         sh:path healthdcatap:healthCategory ;
-        sh:name "Health Category (probably http://data.europa.eu/healthdcat-ap/vocabulary#RareDiseaseData, but you can look-up more specific categories in the EHDS Art.51 vocabulary )" ;
-        sh:hasValue <http://data.europa.eu/healthdcat-ap/vocabulary#RareDiseaseData> ;
-        sh:minCount 1 ;
+        sh:name "Health Category" ;
+        sh:description "Health data only. EHDS Art. 51 category, e.g. EINS (health data from biobanks) or MRMR (medical registries). Mandatory for Biobanks and Patient Registries." ;
         sh:nodeKind sh:IRI ;
+        sh:in ( hc:DIOH hc:EHCT hc:EHRS hc:EINS hc:EMRD hc:HGPD hc:HPML hc:HRAD hc:IDHP
+                hc:MRMR hc:NRPE hc:PGEH hc:PHDR hc:RMMD hc:RPDG hc:RQSH hc:WELA ) ;
         sh:severity sh:Violation ;
-        sh:message "Dataset must have at least one healthdcatap:healthCategory from EHDS Art.51 vocabulary" ;
-        dash:editor dash:URIEditor ;
+        sh:message "healthdcatap:healthCategory must be a term from the EHDS Art. 51 Health Categories vocabulary" ;
+        dash:editor dash:EnumSelectEditor ;
         dash:viewer dash:LabelViewer ;
-    ] , 
+    ] ,
     # [
     #     sh:name "Provenance (URL to description of the data's origin)" ;
     #     sh:path dct:provenance ;
@@ -46,13 +57,12 @@
     #     dash:viewer dash:LabelViewer ;
     # ] , 
     [
-        sh:name "Spatial coverage (e.g. Europe: http://data.europa.eu/nuts/code/EU or Germany: http://data.europa.eu/nuts/code/DE)" ;
+        sh:name "Spatial coverage" ;
+        sh:description "e.g. Europe: http://data.europa.eu/nuts/code/EU or Germany: http://data.europa.eu/nuts/code/DE (case matters: EU, DE). Biobanks and Patient Registries must include http://data.europa.eu/nuts/code/EU." ;
         sh:path dct:spatial ;
-        sh:hasValue <http://data.europa.eu/nuts/code/EU> ;
-        sh:minCount 1 ;
         sh:nodeKind sh:IRI ;
         sh:severity sh:Violation ;
-        sh:message "Dataset must have at least one dct:spatial coverage" ;
+        sh:message "dct:spatial must be an IRI" ;
         dash:editor dash:URIEditor ;
         dash:viewer dash:LabelViewer ;
     ] , 
@@ -90,23 +100,21 @@
     #     dash:viewer dash:LabelViewer ;
     # ] , 
     [
-        sh:name "Personal Data? (default should be https://w3id.org/dpv#HealthData if you don't know otherwise)" ;
+        sh:name "Personal Data" ;
+        sh:description "For personal health data use https://w3id.org/dpv#HealthData (case matters); leave empty if the dataset holds no personal data. Biobanks and Patient Registries must include https://w3id.org/dpv#HealthData." ;
         sh:path dpv:hasPersonalData ;
-        sh:hasValue dpv:HealthData ;
-        sh:minCount 1 ;
         sh:nodeKind sh:IRI ;
         sh:severity sh:Violation ;
-        sh:message "Dataset should specify dpv:hasPersonalData for sensitive data" ;
+        sh:message "dpv:hasPersonalData must be an IRI (e.g. https://w3id.org/dpv#HealthData)" ;
         dash:editor dash:URIEditor ;
         dash:viewer dash:LabelViewer ;
     ] , [
-        sh:name "Health Theme (minimally: http://www.wikidata.org/entity/Q55789681 'rare disease', but you can look-up more specific themes)" ;
+        sh:name "Health Theme" ;
+        sh:description "Health data only. e.g. http://www.wikidata.org/entity/Q55789681 (rare disease; case matters: capital Q), or a more specific Wikidata term. Biobanks and Patient Registries must include http://www.wikidata.org/entity/Q55789681." ;
         sh:path healthdcatap:healthTheme ;
-        sh:hasValue <http://www.wikidata.org/entity/Q55789681> ;
-        sh:minCount 1 ;
         sh:nodeKind sh:IRI ;
         sh:severity sh:Violation ;
-        sh:message "Dataset must have at least one healthdcatap:healthTheme (Wikidata URI)" ;
+        sh:message "healthdcatap:healthTheme must be an IRI (e.g. a Wikidata URI)" ;
         dash:editor dash:URIEditor ;
         dash:viewer dash:LabelViewer ;
     ] .

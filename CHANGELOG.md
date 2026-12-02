@@ -6,6 +6,49 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### ERDERA metadata model: fixes and Health-RI alignment (2026-12-01/02)
+
+New installs only (`Sextans/FDP_Configs/ERDERA_Base/`). How existing ERDERA FDPs get these changes
+is still to be decided (see the open questions in `ERDERA_vs_HealthRI_report.md`).
+
+- **`do_erdera_configuration.rb` now installs `distribution.shacl` and `catalog.shacl`.** Neither
+  was ever installed, so Distributions were validated against the stock FDP schema *plus* the whole
+  ERDERA Resource shape (theme, keyword, language, publisher, contactPoint all mandatory on every
+  Distribution). Distribution no longer extends Resource (DCAT 3; Health-RI does the same).
+  `distribution.shacl` declares title and license (mandatory), description (optional, as in
+  Health-RI; the ERDERA Benchmarking Algorithm treats its absence as a special case), the VP flag,
+  and the remaining DCAT 3 Distribution properties as options. `accessURL` stays 1..*, deliberately
+  allowing fail-over URLs (Health-RI allows only one).
+- **Fixed the HealthDCAT-AP namespace.** `healthdcatap:` was bound to
+  `http://data.europa.eu/healthdcat-ap#`; HealthDCAT-AP R7/R8 and Health-RI use
+  `http://healthdataportal.eu/ns/health#`, so ERDERA's `healthCategory`/`healthTheme` were not the
+  HealthDCAT-AP properties at all. The fixed `RareDiseaseData` health category did not exist either;
+  categories are now chosen from the 17-term EHDS Art. 51 vocabulary (production host).
+- **Health properties are optional on Dataset, mandatory on Biobank and Patient Registry.** Not all
+  ERDERA datasets are health data (UniProt is joining). Biobank and Patient Registry schemas now
+  extend Dataset (records typed `ejp:X` + `dcat:Dataset` + `dcat:Resource`), make health category,
+  health theme, spatial coverage and personal data mandatory via constraint-only shapes, are linked
+  from Catalogs with `dcat:dataset` instead of `dct:hasPart`, and can hold Distributions
+  (`dcat:distribution`). Guideline is unchanged.
+- **Example IRIs moved out of field labels.** The FDP web client lower-cases `sh:name` after the
+  first letter, so copied examples (`…/code/eu`, `…#healthdata`) failed validation; they now live in
+  `sh:description`, which is shown unchanged.
+- **FDP bug found and fixed in the fork:** deleting a Catalog whose child types share a link
+  predicate (ERDERA's always did, via `dct:hasPart`) aborted part-way and left the Catalog
+  undeletable. Fixed in `markwilkinson/FAIRDataPoint` (`GenericMetadataService.delete`, with
+  regression tests) and offered upstream.
+- **Reports:** `EJP_ERDERA_Shipped_vs_Declared_report` (md/html/csv) reframed as ERDERA SHACL vs.
+  the EJP-RD v1.0 ShEx specification, with corrections; new `ERDERA_vs_HealthRI_report` (md/html/csv)
+  assessing how far existing ERDERA FDPs are from the Health-RI v2.1.0 schema; local copy of the
+  Health-RI FDP SHACL bundles in `FDP_Configs/HealthRI/` (CC-BY-4.0, see `PROVENANCE.md`).
+- Verified with pySHACL against the merged shapes and end-to-end on a sandbox ERDERA FDP (including
+  the web form). **Mark Wilkinson** questioned what the first report meant by "the documentation",
+  which led to its reframing; set Health-RI as the intermediate target; caught that the health
+  properties had wrongly been mandatory for all Datasets; made the design calls above (Distribution
+  fields, fail-over access URLs, Biobank/Registry as Datasets, `dcat:dataset` links, owner-chosen
+  health categories); found the label lower-casing while testing the web form; and asked for the
+  FDP fork to be brought up to date with upstream before patching it.
+
 ### Security (2026-11-26 rebuild/rescan)
 
 - **Took every *reachable* CRITICAL in the suite to zero.** A full seven-image rebuild/rescan
