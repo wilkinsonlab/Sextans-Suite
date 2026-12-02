@@ -178,28 +178,21 @@ MANUAL_DECISIONS = {
         "HTML in our use -- same inert-Go-tooling basis as mdb's other findings. Re-verify if we "
         "ever call those CLI tools directly."
     ),
-    # cdeb2's three git CVEs (2026-11-26). Trivy reports a FixedVersion (git 2.54.1-r0), so the
-    # (tier2, owned, has_fix) default calls them PATCH -- but 2.54.1-r0 is NOT yet published to
-    # Alpine 3.24/main (confirmed: `apk policy git` in the freshly rebuilt image still offers only
-    # 2.54.0-r0). We don't fork git; we pick the fix up automatically the moment Alpine ships it and
-    # we rebuild. That is TRACK by our own legend ("fix depends on an upstream vendor shipping a new
-    # release"), not PATCH ("our Dockerfile/dependency to bump"). git here is used only to clone the
-    # CARE-SM-2 mapping from a fixed GitHub URL (no attacker-controlled repo), on the internal-only
-    # transformation daemon (tier 2).
-    ("cdeb2", "CVE-2026-105437"): (
-        "TRACK",
-        "git vulnerability; fix 2.54.1-r0 not yet in Alpine 3.24/main. Clears on the next rebuild "
-        "once Alpine publishes it. See the note above this block."
-    ),
-    ("cdeb2", "CVE-2026-111760"): (
-        "TRACK",
-        "git vulnerability; fix 2.54.1-r0 not yet in Alpine 3.24/main. Clears on the next rebuild "
-        "once Alpine publishes it. See the note above this block."
-    ),
-    ("cdeb2", "CVE-2026-114466"): (
-        "TRACK",
-        "git vulnerability; fix 2.54.1-r0 not yet in Alpine 3.24/main. Clears on the next rebuild "
-        "once Alpine publishes it. See the note above this block."
+    # cdeb2's three git CVEs (CVE-2026-105437/-111760/-114466) had TRACK entries here from
+    # 2026-11-26 ("fix 2.54.1-r0 not yet in Alpine 3.24/main"). Removed 2026-12-02: git 2.54.1-r0 IS
+    # in Alpine 3.24/main, and the real reason cdeb2 kept 2.54.0-r0 was that security-patch.sh built
+    # with Docker's layer cache, so the Dockerfile's `apk update && apk upgrade` step never re-ran
+    # (the 2026-11-26 `apk policy` check ran inside that same cached image, against its stale index).
+    # security-patch.sh now builds with --pull --no-cache. If these rows still appear after a no-cache
+    # build, the (tier2, owned, has_fix) default -- PATCH -- is the right decision.
+    #
+    # yrml: cross-spawn command injection when spawning batch files, which only exists on Windows
+    # (cmd.exe argument handling); yrml is a Linux (Alpine) image, so the vulnerable code path can't
+    # run. Reviewed 2026-12-02.
+    ("yrml", "CVE-2026-137199"): (
+        "NOT REACHABLE",
+        "cross-spawn command injection affects Windows only (batch-file spawning via cmd.exe); yrml "
+        "runs on Linux (Alpine), so the vulnerable code path can't run. Pulled in by yarrrml-parser."
     ),
 }
 

@@ -18,6 +18,12 @@ fi
 
 timestamp=$(date +"%Y-%m-%d")
 
+# Every `docker build` below uses --pull --no-cache. Without them, Docker reuses cached layers,
+# including the `RUN apk update && apk upgrade` steps, so OS packages silently stayed at whatever
+# they were the first time a layer was built (found 2026-12-02: cdeb2, care2, yrml and fdpserv2 all
+# shipped OpenSSL/BusyBox/git versions older than Alpine's fixed ones). --pull also refreshes the
+# base images (ruby:*-alpine etc.). Slower builds are the price of the scan meaning what it says.
+
 # Repos with an auto-patch commit staged, to be opened as a PR at the end of the run -- see the cdeb2
 # block below (this pipeline's only Ruby-owned image; care2 is Python and yrml is Java, neither has
 # Ruby-specific auto-patch tooling to apply -- see Severance's Security/security-patch.sh for the
@@ -193,7 +199,7 @@ echo "building ${name}"
 fdpserv2_clone_dir=$(mktemp -d)
 git clone --branch feature/virtuoso-repository --depth 1 \
   https://github.com/markwilkinson/FAIRDataPoint.git "${fdpserv2_clone_dir}"
-docker build --build-arg PROJECT_VERSION="${timestamp}" \
+docker build --pull --no-cache --build-arg PROJECT_VERSION="${timestamp}" \
   -t fairdatasystems/${name}:${timestamp} "${fdpserv2_clone_dir}"
 rm -rf "${fdpserv2_clone_dir}"
 boot_check "${name}"
@@ -287,7 +293,7 @@ echo "building ${name}"
 # moved from CARE-SM-Implementation (v1) to CARE-Semantic-Model-Version-2 (v2) --
 # a same-named image whose source repo silently changed underneath it would be a
 # worse record than a clean break in the tag history.
-docker build -t fairdatasystems/${name}:${timestamp} ../../Daemon
+docker build --pull --no-cache -t fairdatasystems/${name}:${timestamp} ../../Daemon
 
 # Auto-patch attempt for Ruby gem CVEs (see Security/auto_patch_ruby_gems.rb for the two strategies:
 # bundle update within an existing constraint for a real dependency; exact-pin + Dockerfile uninstall
@@ -301,7 +307,7 @@ autopatch_log=$(ruby auto_patch_ruby_gems.rb ../../Daemon "${prepatch_scanfile}"
 echo "${autopatch_log}"
 if [ "$(echo "${autopatch_log}" | tail -1)" = "CHANGED" ]; then
   echo "auto-patch made changes to ${name} -- rebuilding to verify before keeping them"
-  if docker build -t "${name}:autopatch-${timestamp}" ../../Daemon; then
+  if docker build --pull --no-cache -t "${name}:autopatch-${timestamp}" ../../Daemon; then
     # No spec/ suite exists for the Daemon today -- a boot smoke test (does the process stay running,
     # the same check used for Severance's own internal, which also has no HTTP port) is the only gate.
     docker rm -f "${name}-autopatch-smoketest" >/dev/null 2>&1 || true
@@ -374,7 +380,7 @@ echo "building ${name}"
 # in-place like ../../Daemon.
 care2_clone_dir=$(mktemp -d)
 git clone --depth 1 https://github.com/wilkinsonlab/CARE-Semantic-Model-Version-2.git "${care2_clone_dir}"
-docker build -t fairdatasystems/${name}:${timestamp} "${care2_clone_dir}/implementation/Toolkit"
+docker build --pull --no-cache -t fairdatasystems/${name}:${timestamp} "${care2_clone_dir}/implementation/Toolkit"
 rm -rf "${care2_clone_dir}"
 boot_check "${name}"
 ca_check "${name}"
@@ -401,7 +407,7 @@ echo "building ${name}"
 # commit) meant Dockerfile-level fixes (pinned upstream versions, the non-root
 # USER, npm/maven CVE overrides) never reached the actually-deployed image --
 # only OS packages on top of whatever was published under that tag.
-docker build -t fairdatasystems/${name}:${timestamp} ../../yarrrml-rml
+docker build --pull --no-cache -t fairdatasystems/${name}:${timestamp} ../../yarrrml-rml
 boot_check "${name}"
 ca_check "${name}"
 echo "push"

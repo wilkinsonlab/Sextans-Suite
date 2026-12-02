@@ -387,7 +387,8 @@ schemaobjs = fdp.retrieve_current_schemas
 # NOTE: several child entries here share a relation (dcat:dataset: stock Dataset, Biobank, Patient
 # Registry). The stock FDP's Catalog delete follows children by relation only and then fails on a
 # child it has already deleted, leaving the Catalog undeletable. That needs the FDP fix in the
-# markwilkinson/FAIRDataPoint fork (AbstractMetadataService.delete); see ERDERA_vs_HealthRI_report.md.
+# markwilkinson/FAIRDataPoint fork (GenericMetadataService.delete; upstream PR FAIRDataTeam/FAIRDataPoint#1084),
+# in fairdatasystems/fdpserv2 images from 2026-12-02 on; see ERDERA_vs_HealthRI_report.md.
 catalog.children <<
   FDP::ResourceChild.new(
     resourceDefinitionUuid: resources.find { |r| r.name == 'ERDERA Biobank' }.uuid,
