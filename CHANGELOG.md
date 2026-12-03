@@ -6,6 +6,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Security (2026-12-03 rebuild/rescan)
+
+- **All seven images rebuilt, rescanned and re-pinned (`fairdatasystems/*:2026-12-03`).** Register
+  145 -> 110 rows; no reachable CRITICAL. `fdpserv2` 11 HIGH -> 1, `cdeb2` 6 -> 0, `care2` 2 -> 0,
+  `yrml` 12 -> 10. Details: `Sextans/Security/VULNERABILITY_TRIAGE.md`, "2026-12-03 re-scan review".
+- **Fixed a pipeline bug that left OS packages stale.** `security-patch.sh` built with Docker's layer
+  cache, so the images' `apk upgrade` steps never re-ran and OpenSSL, BusyBox and git fixes already in
+  Alpine never reached `cdeb2`/`care2`/`yrml`/`fdpserv2`. Builds now use `--pull --no-cache`. This
+  also showed the 2026-11-26 "git fix not yet in Alpine" `TRACK` decision was wrong; removed.
+- **`fdpserv2`** now builds from the fork brought up to date with upstream FDP (see below), plus a
+  `lz4-java` 1.11.1 -> 1.11.4 override (1 HIGH + 4 DoS CVEs). **`cdeb2`**: `addressable >= 2.10.0`
+  (12 findings). **`yrml`** `cross-spawn` CRITICAL reviewed: Windows-only, `NOT REACHABLE`.
+- Open: `yrml`'s base image (Alpine 3.19, JDK 22) is out of support -- move to a supported base next.
+- **Mark Wilkinson** approved the no-cache pipeline fix and both dependency bumps, and logged the
+  pipeline back in to Docker Hub when the first push was refused.
+
 ### ERDERA metadata model: fixes and Health-RI alignment (2026-12-01/02)
 
 New installs only (`Sextans/FDP_Configs/ERDERA_Base/`). How existing ERDERA FDPs get these changes
@@ -46,9 +62,7 @@ is still to be decided (see the open questions in `ERDERA_vs_HealthRI_report.md`
   The Spring Boot 4.1.3 security bump was dropped because upstream is on **4.2.0**. Moved by a
   replacement ("ours") merge, so no history was rewritten. Checked on a sandbox Sextans Sight
   (starts on existing data from the previous version, ERDERA checks pass) and with upstream's full
-  test suite (469 tests). **Not yet built or scanned by `security-patch.sh`**: the next run builds
-  this new base, so treat it as an upgrade (new Trivy findings likely differ) before the image goes
-  into the penetration test.
+  test suite (469 tests). Built and scanned as `fdpserv2:2026-12-03` (see Security below).
 - **Reports:** `EJP_ERDERA_Shipped_vs_Declared_report` (md/html/csv) reframed as ERDERA SHACL vs.
   the EJP-RD v1.0 ShEx specification, with corrections; new `ERDERA_vs_HealthRI_report` (md/html/csv)
   assessing how far existing ERDERA FDPs are from the Health-RI v2.1.0 schema; local copy of the
