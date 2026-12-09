@@ -2,7 +2,9 @@
 
 Compares the 116 healthy Index entries (see [README](README.md)) with the SHACL shapes in [`../ERDERA Base/`](../ERDERA%20Base/). NON-CANONICAL, like everything in this folder.
 
-> **Method caveat.** I did not have a SHACL engine available (`rdflib`/`pyshacl` not installed, no `pip`). The constraints in the `.shacl` files were **transcribed by hand** into [tools/compare_base.py](tools/compare_base.py) and run over the harvested graphs. It supports only what those files use (`nodeKind`, `datatype`, `minCount`, `maxCount`, `sh:in`, `sh:hasValue`, `sh:node`). Treat every count as "very likely", and re-run with `pyshacl` before quoting any. Row-level results: [data/base_conformance.csv](data/base_conformance.csv).
+> **Update (later the same day).** I re-ran the Base through a second implementation, [tools/shacl_lite.py](tools/shacl_lite.py), which parses the real `.shacl` files instead of relying on my transcription: **104 of 104 comparable constraints give identical failure counts** ([data/base_engine_conformance.csv](data/base_engine_conformance.csv)). The same engine also fails to parse `distribution.shacl` at the `] , sh:property [` join, supporting the §7.1 concern (still my parser, not a reference one), so the Distribution-specific rows below remain hand-encoded. Still not pySHACL.
+
+> **Original method caveat.** I did not have a SHACL engine available (`rdflib`/`pyshacl` not installed, no `pip`). The constraints in the `.shacl` files were **transcribed by hand** into [tools/compare_base.py](tools/compare_base.py) and run over the harvested graphs. It supports only what those files use (`nodeKind`, `datatype`, `minCount`, `maxCount`, `sh:in`, `sh:hasValue`, `sh:node`). Treat every count as "very likely", and re-run with `pyshacl` before quoting any. Row-level results: [data/base_conformance.csv](data/base_conformance.csv).
 
 ## 1. What ERDERA Base says
 

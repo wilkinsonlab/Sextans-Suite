@@ -38,7 +38,7 @@ Taking the 12 predicates in the first four rows above as "the core": **EJPRD-wp1
 - **`dct:publisher`** (32): blank-node `foaf:Agent`/`foaf:Organization` ×25; an IRI ×7, of which **5 are ORCID iDs** (a *person* as publisher, with `foaf:name`) and **2 are `file:///home/runner/work/ejprd-wp13-metadata/…/fdp-populator/scripts/…` IRIs**: a relative-IRI-resolution leak from the GitHub-Actions populator (publisher "NCBI", Huntington mRNA / transcriptomics). The leak also appears as `dct:hasPart`.
 - **`dcat:contactPoint`** (19): blank node ×14 (`vcard:Agent`+`vcard:url`, or `vcard:Organization`+`vcard:fn`), named-IRI node ×5 (EATRIS ×4 whose IRI *is* the IMT home page; SIMPATHIC ×1).
 - **`dct:conformsTo`**: default Dataset profile `…/profile/2f08228e-…` ×31; the `FDPP test dataset` points to `http://example.org/schema`.
-- **`dct:accessRights`**: a local `#accessRights` `dct:RightsStatement` node ×30; the only external IRI is on the FDPP test dataset (`http://example.org/accessRights`). Unlike Catalogs, no real Dataset points outside its own graph.
+- **`dct:accessRights`** (31): a local `#accessRights` `dct:RightsStatement` node ×29 (24 "This resource has no access restriction", 5 "Contact the owner/curator of this resource…"); an **external IRI ×2** (an EATRIS disclaimer page, and the FDPP test dataset's `http://example.org/accessRights`); 2 Datasets (WikiPathways, ePROVIDE) have none.
 
 ### 3. Value-level
 - **Language**: `http://id.loc.gov/vocabulary/iso639-1/en` ×24 · `https://…/en.html` ×5 (EATRIS ×4, EJPRD ×1) · `https://…/en` ×2 · `https://…/iso639-2/eng` ×1 (SIMPATHIC).

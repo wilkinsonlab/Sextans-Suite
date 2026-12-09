@@ -1,0 +1,272 @@
+@prefix dash: <http://datashapes.org/dash#> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dcatap: <http://data.europa.eu/r5r/> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix healthdcatap: <http://healthdataportal.eu/ns/health#> .
+@prefix hrishapes: <http://data.health-ri.nl/core/p2/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix vcard: <http://www.w3.org/2006/vcard/ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+hrishapes:DatasetSeriesShape a sh:NodeShape ;
+    rdfs:label "DatasetSeries"@en ;
+    sh:property <http://data.health-ri.nl/core/p2/DatasetSeriesShape#dcat:contactPoint>,
+        <http://data.health-ri.nl/core/p2/DatasetSeriesShape#dcatap:applicableLegislation>,
+        <http://data.health-ri.nl/core/p2/DatasetSeriesShape#dct:accrualPeriodicity>,
+        <http://data.health-ri.nl/core/p2/DatasetSeriesShape#dct:description>,
+        <http://data.health-ri.nl/core/p2/DatasetSeriesShape#dct:issued>,
+        <http://data.health-ri.nl/core/p2/DatasetSeriesShape#dct:modified>,
+        <http://data.health-ri.nl/core/p2/DatasetSeriesShape#dct:publisher>,
+        <http://data.health-ri.nl/core/p2/DatasetSeriesShape#dct:spatial>,
+        <http://data.health-ri.nl/core/p2/DatasetSeriesShape#dct:temporal>,
+        <http://data.health-ri.nl/core/p2/DatasetSeriesShape#dct:title> ;
+    sh:targetClass dcat:DatasetSeries .
+
+hrishapes:aux-AgentShape a owl:Ontology ;
+    rdfs:label "Excel template for Agent class"@en ;
+    dct:description "This is an excel template for Agent class in Health RI Core plateau 2."@en ;
+    rdfs:comment "Excel template for Agent class"@en ;
+    owl:versionInfo "0.1" .
+
+hrishapes:aux-DatasetSeriesShape a owl:Ontology ;
+    rdfs:label "Excel template for DatasetSeries class"@en ;
+    dct:description "This is an excel template for DatasetSeries class in Health RI Core plateau 2."@en ;
+    rdfs:comment "Excel template for DatasetSeries class"@en ;
+    owl:versionInfo "0.1" .
+
+hrishapes:aux-KindShape a owl:Ontology ;
+    rdfs:label "Excel template for Kind class"@en ;
+    dct:description "This is an excel template for Kind class in Health RI Core plateau 2."@en ;
+    rdfs:comment "Excel template for Kind class"@en ;
+    owl:versionInfo "0.1" .
+
+hrishapes:aux-PeriodOfTimeShape a owl:Ontology ;
+    rdfs:label "Excel template for PeriodOfTime class"@en ;
+    dct:description "This is an excel template for PeriodOfTime class in Health RI Core plateau 2."@en ;
+    rdfs:comment "Excel template for PeriodOfTime class"@en ;
+    owl:versionInfo "0.1" .
+
+hrishapes:AgentShape a sh:NodeShape ;
+    rdfs:label "Agent"@en ;
+    sh:property <http://data.health-ri.nl/core/p2/AgentShape#dct:identifier>,
+        <http://data.health-ri.nl/core/p2/AgentShape#dct:spatial>,
+        <http://data.health-ri.nl/core/p2/AgentShape#dct:type>,
+        <http://data.health-ri.nl/core/p2/AgentShape#foaf:homepage>,
+        <http://data.health-ri.nl/core/p2/AgentShape#foaf:mbox>,
+        <http://data.health-ri.nl/core/p2/AgentShape#foaf:name>,
+        <http://data.health-ri.nl/core/p2/AgentShape#healthdcatap:publishernote>,
+        <http://data.health-ri.nl/core/p2/AgentShape#healthdcatap:publishertype> ;
+    sh:targetClass foaf:Agent .
+
+<http://data.health-ri.nl/core/p2/AgentShape#dct:identifier> dash:editor dash:TextFieldEditor ;
+    dash:viewer dash:LiteralViewer ;
+    sh:description "An unambiguous reference to the resource within a given context."@en ;
+    sh:minCount 1 ;
+    sh:name "identifier"@en ;
+    sh:nodeKind sh:Literal ;
+    sh:path dct:identifier .
+
+<http://data.health-ri.nl/core/p2/AgentShape#dct:spatial> dash:editor dash:URIEditor ;
+    dash:viewer dash:LabelViewer ;
+    sh:description "Spatial characteristics of the resource."@en ;
+    sh:name "country"@en ;
+    sh:nodeKind sh:IRI ;
+    sh:path dct:spatial .
+
+<http://data.health-ri.nl/core/p2/AgentShape#dct:type> dash:editor dash:URIEditor ;
+    dash:viewer dash:LabelViewer ;
+    sh:description "The nature or genre of the resource."@en ;
+    sh:maxCount 1 ;
+    sh:name "type"@en ;
+    sh:nodeKind sh:IRI ;
+    sh:path dct:type .
+
+<http://data.health-ri.nl/core/p2/AgentShape#foaf:homepage> dash:editor dash:URIEditor ;
+    dash:viewer dash:URIViewer ;
+    sh:description "A homepage for some thing."@en ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "URL"@en ;
+    sh:nodeKind sh:IRI ;
+    sh:path foaf:homepage .
+
+<http://data.health-ri.nl/core/p2/AgentShape#foaf:mbox> dash:editor dash:URIEditor ;
+    dash:viewer dash:URIViewer ;
+    sh:description "An email address via which contact can be made. This property SHOULD be used to provide the email address of the Agent, specified using the fully qualified mailto: URI scheme defined in RFC 6068. The email SHOULD be used to establish a communication channel to the agent."@en ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "email"@en ;
+    sh:nodeKind sh:IRI ;
+    sh:path foaf:mbox ;
+    sh:pattern "^mailto:.+@.+\\..+$" .
+
+<http://data.health-ri.nl/core/p2/AgentShape#foaf:name> dash:editor dash:TextFieldEditor ;
+    dash:viewer dash:LiteralViewer ;
+    sh:description "A name for some thing."@en ;
+    sh:minCount 1 ;
+    sh:name "name"@en ;
+    sh:nodeKind sh:Literal ;
+    sh:path foaf:name ;
+    sh:uniqueLang true .
+
+<http://data.health-ri.nl/core/p2/AgentShape#healthdcatap:publishernote> dash:editor dash:TextAreaEditor ;
+    dash:viewer dash:LiteralViewer ;
+    sh:description "A description of the publisher's activities."@en ;
+    sh:maxCount 1 ;
+    sh:name "publisher note"@en ;
+    sh:nodeKind sh:Literal ;
+    sh:path healthdcatap:publishernote ;
+    sh:uniqueLang true .
+
+<http://data.health-ri.nl/core/p2/AgentShape#healthdcatap:publishertype> dash:editor dash:URIEditor ;
+    dash:viewer dash:LabelViewer ;
+    sh:description "A type of organisation that makes the Dataset available."@en ;
+    sh:maxCount 1 ;
+    sh:name "publisher type"@en ;
+    sh:nodeKind sh:IRI ;
+    sh:path healthdcatap:publishertype .
+
+<http://data.health-ri.nl/core/p2/DatasetSeriesShape#dcat:contactPoint> dash:editor dash:BlankNodeEditor ;
+    dash:viewer dash:DetailsViewer ;
+    sh:description "Relevant contact information for the catalogued resource."@en ;
+    sh:name "contact point"@en ;
+    sh:node hrishapes:KindShape ;
+    sh:path dcat:contactPoint .
+
+<http://data.health-ri.nl/core/p2/DatasetSeriesShape#dcatap:applicableLegislation> dash:editor dash:URIEditor ;
+    dash:viewer dash:URIViewer ;
+    sh:description "The legislation that is applicable to this resource."@en ;
+    sh:name "applicable legislation"@en ;
+    sh:nodeKind sh:IRI ;
+    sh:path dcatap:applicableLegislation .
+
+<http://data.health-ri.nl/core/p2/DatasetSeriesShape#dct:accrualPeriodicity> dash:editor dash:URIEditor ;
+    dash:viewer dash:LabelViewer ;
+    sh:description "The frequency with which items are added to a collection."@en ;
+    sh:maxCount 1 ;
+    sh:name "frequency"@en ;
+    sh:nodeKind sh:IRI ;
+    sh:path dct:accrualPeriodicity .
+
+<http://data.health-ri.nl/core/p2/DatasetSeriesShape#dct:description> dash:editor dash:TextAreaEditor ;
+    dash:viewer dash:LiteralViewer ;
+    sh:description "An account of the resource."@en ;
+    sh:minCount 1 ;
+    sh:name "description"@en ;
+    sh:nodeKind sh:Literal ;
+    sh:path dct:description ;
+    sh:uniqueLang true .
+
+<http://data.health-ri.nl/core/p2/DatasetSeriesShape#dct:issued> dash:editor dash:DateTimePickerEditor ;
+    dash:viewer dash:LiteralViewer ;
+    sh:datatype xsd:dateTime ;
+    sh:description "Date of formal issuance of the resource."@en ;
+    sh:maxCount 1 ;
+    sh:name "release date"@en ;
+    sh:nodeKind sh:Literal ;
+    sh:path dct:issued ;
+    sh:pattern "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$" .
+
+<http://data.health-ri.nl/core/p2/DatasetSeriesShape#dct:modified> dash:editor dash:DateTimePickerEditor ;
+    dash:viewer dash:LiteralViewer ;
+    sh:datatype xsd:dateTime ;
+    sh:description "Date on which the resource was changed."@en ;
+    sh:maxCount 1 ;
+    sh:name "modification date"@en ;
+    sh:nodeKind sh:Literal ;
+    sh:path dct:modified ;
+    sh:pattern "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$" .
+
+<http://data.health-ri.nl/core/p2/DatasetSeriesShape#dct:publisher> dash:editor dash:BlankNodeEditor ;
+    dash:viewer dash:DetailsViewer ;
+    sh:description "An entity responsible for making the resource available."@en ;
+    sh:maxCount 1 ;
+    sh:name "publisher"@en ;
+    sh:node hrishapes:AgentShape ;
+    sh:path dct:publisher .
+
+<http://data.health-ri.nl/core/p2/DatasetSeriesShape#dct:spatial> dash:editor dash:URIEditor ;
+    dash:viewer dash:LabelViewer ;
+    sh:description "Spatial characteristics of the resource."@en ;
+    sh:name "geographical coverage"@en ;
+    sh:nodeKind sh:IRI ;
+    sh:path dct:spatial .
+
+<http://data.health-ri.nl/core/p2/DatasetSeriesShape#dct:temporal> dash:editor dash:BlankNodeEditor ;
+    dash:viewer dash:DetailsViewer ;
+    sh:description "Temporal characteristics of the resource."@en ;
+    sh:name "temporal coverage"@en ;
+    sh:node hrishapes:PeriodOfTimeShape ;
+    sh:path dct:temporal .
+
+<http://data.health-ri.nl/core/p2/DatasetSeriesShape#dct:title> dash:editor dash:TextFieldEditor ;
+    dash:viewer dash:LiteralViewer ;
+    sh:description "A name given to the resource."@en ;
+    sh:minCount 1 ;
+    sh:name "title"@en ;
+    sh:nodeKind sh:Literal ;
+    sh:path dct:title ;
+    sh:uniqueLang true .
+
+hrishapes:KindShape a sh:NodeShape ;
+    rdfs:label "Kind"@en ;
+    sh:property <http://data.health-ri.nl/core/p2/KindShape#vcard:fn>,
+        <http://data.health-ri.nl/core/p2/KindShape#vcard:hasEmail>,
+        <http://data.health-ri.nl/core/p2/KindShape#vcard:hasURL> ;
+    sh:targetClass vcard:Kind .
+
+<http://data.health-ri.nl/core/p2/KindShape#vcard:fn> dash:editor dash:TextFieldEditor ;
+    dash:viewer dash:LiteralViewer ;
+    sh:datatype xsd:string ;
+    sh:description "The formatted text corresponding to the name of the object."@en ;
+    sh:maxCount 1 ;
+    sh:name "formatted name"@en ;
+    sh:nodeKind sh:Literal ;
+    sh:path vcard:fn .
+
+<http://data.health-ri.nl/core/p2/KindShape#vcard:hasEmail> dash:editor dash:URIEditor ;
+    dash:viewer dash:URIViewer ;
+    sh:description "To specify the electronic mail address for communication with the object."@en ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "has email"@en ;
+    sh:nodeKind sh:IRI ;
+    sh:path vcard:hasEmail ;
+    sh:pattern "^mailto:.+@.+\\..+$" .
+
+<http://data.health-ri.nl/core/p2/KindShape#vcard:hasURL> dash:editor dash:URIEditor ;
+    dash:viewer dash:URIViewer ;
+    sh:description "To specify a uniform resource locator associated with the object."@en ;
+    sh:name "contact page"@en ;
+    sh:nodeKind sh:IRI ;
+    sh:path vcard:hasURL .
+
+hrishapes:PeriodOfTimeShape a sh:NodeShape ;
+    rdfs:label "PeriodOfTime"@en ;
+    sh:property <http://data.health-ri.nl/core/p2/PeriodOfTimeShape#dcat:endDate>,
+        <http://data.health-ri.nl/core/p2/PeriodOfTimeShape#dcat:startDate> ;
+    sh:targetClass dct:PeriodOfTime .
+
+<http://data.health-ri.nl/core/p2/PeriodOfTimeShape#dcat:endDate> dash:editor dash:DateTimePickerEditor ;
+    dash:viewer dash:LiteralViewer ;
+    sh:datatype xsd:dateTime ;
+    sh:description "The end of the period."@en ;
+    sh:maxCount 1 ;
+    sh:name "end date"@en ;
+    sh:nodeKind sh:Literal ;
+    sh:path dcat:endDate ;
+    sh:pattern "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$" .
+
+<http://data.health-ri.nl/core/p2/PeriodOfTimeShape#dcat:startDate> dash:editor dash:DateTimePickerEditor ;
+    dash:viewer dash:LiteralViewer ;
+    sh:datatype xsd:dateTime ;
+    sh:description "The start of the period."@en ;
+    sh:maxCount 1 ;
+    sh:name "start date"@en ;
+    sh:nodeKind sh:Literal ;
+    sh:path dcat:startDate ;
+    sh:pattern "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$" .
+

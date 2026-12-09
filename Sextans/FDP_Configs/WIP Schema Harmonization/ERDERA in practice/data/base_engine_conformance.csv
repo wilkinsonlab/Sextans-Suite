@@ -1,0 +1,123 @@
+class,requirement,entries_in_class,failing,failure_kinds,entries_using_path
+Distribution,Resource:dct:title,36,0,,36
+Distribution,Resource:dct:description,36,17,missing:17,19
+Distribution,Resource:dcat:landingPage,36,0,,1
+Distribution,Resource:ejp:vpConnection,36,2,not-in-list:2; too-many:2,36
+Distribution,Resource:dcat:theme,36,34,missing:34,2
+Distribution,Resource:dcat:keyword,36,35,missing:35,1
+Distribution,Resource:foaf:logo,36,0,,2
+Distribution,Resource:dcat:version,36,0,,1
+Distribution,Resource:dct:identifier,36,0,,0
+Distribution,Resource:dct:language,36,4,missing:4,32
+Distribution,Resource:dct:license,36,4,missing:4,32
+Distribution,Resource:dct:accessRights,36,0,,31
+Distribution,Resource:dct:publisher,36,36,missing:4; node:dcat:landingPage:missing:32; node:dct:description:missing:31,32
+Distribution,Resource:dcat:contactPoint,36,33,missing:30; node:vcard:url:missing:3,6
+Distribution,Resource:odrl:hasPolicy,36,0,,0
+Distribution,Resource:dct:issued,36,1,datatype:xsd:dateTime:1; too-many:1,2
+Distribution,Resource:dct:modified,36,1,datatype:xsd:dateTime:1; too-many:1,2
+DataService,DataService:dcat:endpointURL,15,0,,15
+DataService,DataService:dcat:endpointDescription,15,1,nodeKind:IRI:1,2
+DataService,DataService:dct:type,15,0,,1
+DataService,DataService:dcat:servesDataset,15,0,,1
+DataService,Resource:dct:title,15,0,,15
+DataService,Resource:dct:description,15,1,missing:1,14
+DataService,Resource:dcat:landingPage,15,0,,14
+DataService,Resource:ejp:vpConnection,15,1,not-in-list:1; too-many:1,15
+DataService,Resource:dcat:theme,15,14,missing:14,1
+DataService,Resource:dcat:keyword,15,15,missing:15,0
+DataService,Resource:foaf:logo,15,0,,0
+DataService,Resource:dcat:version,15,0,,0
+DataService,Resource:dct:identifier,15,13,nodeKind:Literal:13,13
+DataService,Resource:dct:language,15,0,,15
+DataService,Resource:dct:license,15,0,,15
+DataService,Resource:dct:accessRights,15,0,,15
+DataService,Resource:dct:publisher,15,15,node:dcat:landingPage:missing:15; node:dct:description:missing:15,15
+DataService,Resource:dcat:contactPoint,15,15,missing:15,0
+DataService,Resource:odrl:hasPolicy,15,0,,0
+DataService,Resource:dct:issued,15,0,,13
+DataService,Resource:dct:modified,15,0,,13
+Catalog,Catalog:foaf:homePage,23,0,,8
+Catalog,Resource:dct:title,23,0,,23
+Catalog,Resource:dct:description,23,4,missing:4,19
+Catalog,Resource:dcat:landingPage,23,0,,5
+Catalog,Resource:ejp:vpConnection,23,3,not-in-list:3; too-many:3,23
+Catalog,Resource:dcat:theme,23,18,missing:18,5
+Catalog,Resource:dcat:keyword,23,20,missing:20,3
+Catalog,Resource:foaf:logo,23,0,,5
+Catalog,Resource:dcat:version,23,0,,2
+Catalog,Resource:dct:identifier,23,3,nodeKind:Literal:3,3
+Catalog,Resource:dct:language,23,1,missing:1,22
+Catalog,Resource:dct:license,23,1,missing:1,22
+Catalog,Resource:dct:accessRights,23,0,,21
+Catalog,Resource:dct:publisher,23,22,missing:1; node:dcat:landingPage:missing:21; node:dct:description:missing:21; node:foaf:name:missing:1,22
+Catalog,Resource:dcat:contactPoint,23,18,missing:15; node:vcard:url:missing:3,8
+Catalog,Resource:odrl:hasPolicy,23,0,,0
+Catalog,Resource:dct:issued,23,0,,22
+Catalog,Resource:dct:modified,23,0,,22
+Dataset,Dataset:healthdcatap(base-ns):healthCategory,33,33,missing:33; no-required-value:33,0
+Dataset,Dataset:dct:spatial,33,33,missing:33; no-required-value:33,0
+Dataset,Dataset:dpv:hasPersonalData,33,33,missing:33; no-required-value:33,0
+Dataset,Dataset:healthdcatap(base-ns):healthTheme,33,33,missing:33; no-required-value:33,0
+Dataset,Resource:dct:title,33,0,,33
+Dataset,Resource:dct:description,33,1,missing:1,32
+Dataset,Resource:dcat:landingPage,33,0,,17
+Dataset,Resource:ejp:vpConnection,33,8,not-in-list:8; too-many:8,33
+Dataset,Resource:dcat:theme,33,1,missing:1,32
+Dataset,Resource:dcat:keyword,33,10,missing:10,23
+Dataset,Resource:foaf:logo,33,0,,13
+Dataset,Resource:dcat:version,33,0,,6
+Dataset,Resource:dct:identifier,33,0,,2
+Dataset,Resource:dct:language,33,1,missing:1,32
+Dataset,Resource:dct:license,33,1,missing:1,32
+Dataset,Resource:dct:accessRights,33,0,,31
+Dataset,Resource:dct:publisher,33,33,missing:1; node:dcat:landingPage:missing:32; node:dct:description:missing:31,32
+Dataset,Resource:dcat:contactPoint,33,16,missing:14; node:vcard:url:missing:2,19
+Dataset,Resource:odrl:hasPolicy,33,0,,1
+Dataset,Resource:dct:issued,33,0,,12
+Dataset,Resource:dct:modified,33,0,,12
+FAIRDataPoint,DataService:dcat:endpointURL,8,0,,5
+FAIRDataPoint,DataService:dcat:endpointDescription,8,0,,0
+FAIRDataPoint,DataService:dct:type,8,0,,0
+FAIRDataPoint,DataService:dcat:servesDataset,8,0,,0
+FAIRDataPoint,Resource:dct:title,8,0,,8
+FAIRDataPoint,Resource:dct:description,8,1,too-many:1,8
+FAIRDataPoint,Resource:dcat:landingPage,8,0,,4
+FAIRDataPoint,Resource:ejp:vpConnection,8,1,not-in-list:1; too-many:1,8
+FAIRDataPoint,Resource:dcat:theme,8,3,missing:3,5
+FAIRDataPoint,Resource:dcat:keyword,8,6,missing:6,2
+FAIRDataPoint,Resource:foaf:logo,8,0,,4
+FAIRDataPoint,Resource:dcat:version,8,0,,3
+FAIRDataPoint,Resource:dct:identifier,8,0,,0
+FAIRDataPoint,Resource:dct:language,8,0,,8
+FAIRDataPoint,Resource:dct:license,8,0,,8
+FAIRDataPoint,Resource:dct:accessRights,8,0,,7
+FAIRDataPoint,Resource:dct:publisher,8,7,node:dcat:landingPage:missing:7; node:dct:description:missing:7,8
+FAIRDataPoint,Resource:dcat:contactPoint,8,3,missing:2; node:vcard:url:missing:1,6
+FAIRDataPoint,Resource:odrl:hasPolicy,8,0,,0
+FAIRDataPoint,Resource:dct:issued,8,0,,2
+FAIRDataPoint,Resource:dct:modified,8,0,,2
+PatientRegistry,PatientRegistry:ejp:populationCoverage,1,0,,1
+PatientRegistry,Resource:dct:title,1,0,,1
+PatientRegistry,Resource:dct:description,1,0,,1
+PatientRegistry,Resource:dcat:landingPage,1,0,,1
+PatientRegistry,Resource:ejp:vpConnection,1,0,,0
+PatientRegistry,Resource:dcat:theme,1,0,,1
+PatientRegistry,Resource:dcat:keyword,1,0,,1
+PatientRegistry,Resource:foaf:logo,1,0,,1
+PatientRegistry,Resource:dcat:version,1,0,,0
+PatientRegistry,Resource:dct:identifier,1,0,,0
+PatientRegistry,Resource:dct:language,1,0,,1
+PatientRegistry,Resource:dct:license,1,0,,1
+PatientRegistry,Resource:dct:accessRights,1,0,,1
+PatientRegistry,Resource:dct:publisher,1,1,node:dcat:landingPage:missing:1; node:dct:description:missing:1,1
+PatientRegistry,Resource:dcat:contactPoint,1,0,,1
+PatientRegistry,Resource:odrl:hasPolicy,1,0,,0
+PatientRegistry,Resource:dct:issued,1,0,,0
+PatientRegistry,Resource:dct:modified,1,0,,0
+Catalog,(entries with NO failing constraint),23,22,governed=23/23,
+DataService,(entries with NO failing constraint),15,15,governed=15/15,
+Dataset,(entries with NO failing constraint),33,33,governed=33/33,
+Distribution,(entries with NO failing constraint),36,36,governed=36/36,
+FAIRDataPoint,(entries with NO failing constraint),8,7,governed=8/8,
+PatientRegistry,(entries with NO failing constraint),1,1,governed=1/1,

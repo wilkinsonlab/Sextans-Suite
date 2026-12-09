@@ -78,7 +78,11 @@ Ranked by how much they would matter for harmonization.
 - This is the **Index's harvested view**, not raw FDP output. The Index adds `rdfs:isDefinedBy` to every graph (absent from, e.g., EATRIS's raw Turtle), so I ignore that predicate. Everything else I checked against raw output matched, but I could only compare raw for EATRIS and EURO-NMD: the Leiden host (`wp13.fdps.ejprd.semlab-leiden.nl`, behind `w3id.org`) serves a self-signed certificate and I did not bypass verification. EJPRD-wp13 conclusions therefore rest on the Index copy.
 - Counts are *entries using a predicate at least once* (not triple counts). Per-predicate/per-family numbers for every class are in [data/predicate_matrix.csv](data/predicate_matrix.csv).
 - Only the *primary* resource of each graph is profiled for the class tables. Bundled sibling resources (WikiPathways bundles its whole tree into `index.ttl`) are profiled via their own registered entries.
-- One thing is from my recollection and flagged where it appears: that the FOAF term is `homepage` (lower-case). (`vcard:Agent` turned out to be the class ERDERA Base itself uses for contacts, so it is by design, whatever the W3C vCard ontology says.)
+- The FOAF term being `homepage` (lower-case) was from my recollection; HealthRI's shapes also use `foaf:homepage`, which supports it. (`vcard:Agent` is the class ERDERA Base itself uses for contacts, so it is by design.)
+
+## Comparison with HealthRI (the migration target)
+
+[Comparison-with-HealthRI.md](Comparison-with-HealthRI.md) validates the entries against Health-RI's FDP SHACL bundles (`../HealthRI/FairDataPointShape/`, copied from `Health-RI/health-ri-metadata` `develop` @ `18a18817`). Headline: **0 of the 107 Catalog/Dataset/Distribution/DataService entries conform** (HealthRI defines no FDP-root schema; our data still types 6 of 8 roots `dcat:DataService`, which should be dropped). Closest: Distributions (typically 1 to 2 failing requirements, mostly `mediaType` as an IRI) and Catalogs (2). Furthest: DataServices (7) and Datasets (6). Many gaps are mechanical (IRIs, datatypes, timezone suffix, identifier literals, one legislation constant); the real blockers are **publisher** (identifier/homepage/mbox) and **contact** (email) nodes, needed on every class. There are 33 distinct publisher labels and 19 distinct contacts, so this is per-organisation work, not per-record.
 
 ## Comparison with ERDERA Base
 
@@ -87,10 +91,13 @@ Ranked by how much they would matter for harmonization.
 ## Files
 
 - Per class: [Catalog](Catalog.md) · [Dataset](Dataset.md) · [Distribution](Distribution.md) · [DataService](DataService.md) · [FAIRDataPoint](FAIRDataPoint.md) · [PatientRegistry](PatientRegistry.md) · [Helper nodes](HelperNodes.md)
-- [Comparison with ERDERA Base](Comparison-with-ERDERA-Base.md)
+- **[data/FDP_gap_register.xlsx](data/FDP_gap_register.xlsx): the strategy workbook** (123 distinct issues x entries affected, fix kind, per-entry tracker, workload by class/family). Built by `python3 -I tools/build_workbook.py`; its 932 formula cells were checked against an independent LibreOffice recalculation (0 differences). Not opened in Excel itself.
+- [Comparison with HealthRI](Comparison-with-HealthRI.md) · [Comparison with ERDERA Base](Comparison-with-ERDERA-Base.md)
+- [data/healthri_engine_conformance.csv](data/healthri_engine_conformance.csv), [data/healthri_engine_entries.csv](data/healthri_engine_entries.csv): class × HealthRI requirement, and per-entry failing requirements (`base_engine_*.csv` = the same for ERDERA Base)
 - [data/predicate_matrix.csv](data/predicate_matrix.csv): class × predicate × family counts
 - [data/base_conformance.csv](data/base_conformance.csv): class × ERDERA-Base constraint → how many entries fail, and how
 - [data/entries_healthy.csv](data/entries_healthy.csv): the 116 entries analysed
 - [data/index-snapshot.json.gz](data/index-snapshot.json.gz): every triple used (so this can be re-analysed without the live Index)
 - [tools/survey.py](tools/survey.py): regenerates the snapshot and CSVs (`python3 tools/survey.py data`; stdlib only)
-- [tools/compare_base.py](tools/compare_base.py): regenerates `base_conformance.csv` from the snapshot (`python3 tools/compare_base.py data`)
+- [tools/compare_base.py](tools/compare_base.py): the earlier hand-encoded Base checker (`base_conformance.csv`)
+- [tools/shacl_lite.py](tools/shacl_lite.py) + [tools/compare_shapes.py](tools/compare_shapes.py): a small SHACL-subset engine that parses the real shape files; `python3 -I tools/compare_shapes.py healthri data` (or `base`). Not pySHACL; see the method note in each comparison
