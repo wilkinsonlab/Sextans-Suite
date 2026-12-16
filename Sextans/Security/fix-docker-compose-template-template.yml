@@ -62,6 +62,10 @@ services:
       - ./data:/data
     networks:
       - {PREFIX}-backend
+      # The only service with internet access: it `git pull`s the CARE-SM-2
+      # mapping on every run, and its trigger port can only be published from
+      # a non-internal network. See the networks section below.
+      - {PREFIX}-egress
 
   caresm:
     image: {CARE2}
@@ -107,11 +111,14 @@ volumes:
     external: true
 
 networks:
-  # Note: intentionally NOT `internal: true` -- that flag also blocks Docker from
-  # publishing this network's containers' host ports (verified: it silently drops
-  # the `ports:` mapping entirely), which would break cde-box-daemon's RDF_TRIGGER
-  # port above, and it would cut off cde-box-daemon's `git pull` of the CARE-SM-2
-  # mapping. Segmentation here still
-  # provides real value: services on other networks (none currently, but future
-  # ones) can't reach these containers by hostname.
+  # `internal: true`: nothing on this network can reach the internet, and
+  # nothing on it can publish a host port. Virtuoso, caresm and yarrrml-rdfizer
+  # need neither (checked 2026-12-16: none makes outbound calls at runtime), so
+  # a compromised one cannot send data out or fetch anything. Tested with a full
+  # transformation: caresm, yarrrml-rdfizer and virtuoso could not even resolve
+  # github.com, while the pipeline ran and loaded normally.
   {PREFIX}-backend:
+    internal: true
+  # Ordinary bridge network for cde-box-daemon alone: carries its published
+  # trigger port and its `git pull` from GitHub.
+  {PREFIX}-egress:

@@ -6,6 +6,51 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed: Fix and Sight back-end networks are internal (2026-12-16)
+
+- **The `{PREFIX}-backend` network is now `internal: true` in Fix, Sight and both bootstrap
+  templates**, so Virtuoso, MongoDB, `caresm` and `yarrrml-rdfizer` have no route to the
+  internet and nothing on that network can publish a port. Containers that need the outside
+  world are also on a second, ordinary network: in Fix the daemon (`{PREFIX}-egress`, for its
+  `git pull` of the mappings), in Sight the FDP and its client (already on the default network).
+- Tested with throwaway installs. In Fix, the git pull, the smoke test and a load worked, and
+  `caresm`, `yarrrml-rdfizer` and Virtuoso could not reach the internet. In Sight, the FDP home
+  page and API answered 200, and Virtuoso and MongoDB could not reach the internet.
+- **Mark Wilkinson** asked whether the back end needed `internal: true`, and decided to apply it
+  to both.
+
+### Fixed: loading into Virtuoso lost or duplicated data on large datasets (2026-12-16)
+
+Found while checking the issue #6 fix on a 5,000-row dataset, after the transform itself had
+worked.
+
+- **The upload had the same 60 s timeout and silent retry as #6.** The daemon's Digest-auth
+  client (`http_utils.rb`) now waits up to 6 h and never re-sends a request.
+- **PUT left some records partly loaded.** Virtuoso applies a PUT's "replace this graph" to each
+  internal batch of the body, so a record whose lines crossed a batch boundary lost its first
+  part. 85 of 5,000 records arrived with 1 to 46 of their 52 quads. The daemon now POSTs
+  instead, in batches of 20,000 lines, because one 78 MB POST failed with a Virtuoso
+  "Transaction deadlock". A batch that hits a deadlock is retried up to 3 times.
+- **Triples without a graph went to Virtuoso's `urn:dummy` and were never cleared.** That was
+  130,000 per 5,000-row load: 11 CARE-SM-2 triples maps have no graph. The new
+  `nquads_graph.rb` gives these lines the install's own graph (`TRIPLESTORE_GRAPH`, e.g.
+  `urn:acme-sextans-fix`), which is replaced on every load. `urn:dummy` is cleared. The mapping
+  itself will be fixed in CARE-SM-2 (handoff written there).
+- **A failed load no longer empties the store.** Previously the store was cleared first, so a
+  failed upload left it empty or half-written, and the daemon still answered 200. Now:
+  - the new data is uploaded alongside the old;
+  - graph-less triples go into a staging graph, moved into the install graph with SPARQL `MOVE`;
+  - the previous load's graphs are cleared only after every batch has succeeded.
+  If a batch fails, the graphs this run had added are removed, the previous data stays, and the
+  trigger answers 500.
+- Tested on a throwaway Fix install with the 5,000-row Diagnosis set:
+  - First load: 5000 records × 52 quads, install graph 130,000, `urn:dummy` 0.
+  - Repeat load: the same counts, with the previous 5000 graphs replaced.
+  - Forced failure at batch 10: HTTP 500, the same 5000 graphs with the same quad counts as
+    before, the install graph unchanged, no staging graph left behind.
+- **Mark Wilkinson** decided to fix the graph-less triples in the CARE-SM-2 mapping as well, as
+  part of the model changes he was already planning.
+
 ### Changed: Virtuoso no longer has a host port, in Fix or Sight (2026-12-16)
 
 - **Removed `127.0.0.1:<VIRTUOSO_PORT>:8890` from the Fix, Sight and both bootstrap compose

@@ -126,12 +126,13 @@ volumes:
     external: true
 
 networks:
-  # Note: the backend network is not `internal: true`. That flag silently drops
-  # any host port published on the network (verified), which is why it was
-  # left off while Virtuoso had a troubleshooting port. Since 2026-12-16 nothing
-  # on backend publishes a port (fdp_client's port is on frontend), so it could
-  # now be made internal -- not done yet, as it has not been tested. The
-  # two-network split still provides real value: fdp_client can only ever
-  # reach `fdp`, never virtuoso/mongo directly.
+  # backend is `internal: true`: virtuoso and mongo can neither reach the
+  # internet nor publish a host port, and need neither. fdp is on both
+  # networks and keeps internet access through frontend (it needs it to ping
+  # the index it is registered with). fdp_client, the only service with a
+  # published port, is on frontend only, so it can only ever reach `fdp`, never
+  # virtuoso/mongo directly. Tested 2026-12-16: FDP pages and API served
+  # normally; virtuoso and mongo could not reach github.com, fdp could.
   {PREFIX}-backend:
+    internal: true
   {PREFIX}-frontend:

@@ -2,6 +2,35 @@
 
 Lightweight backlog for things noticed but not yet acted on, so they don't get lost.
 
+## Sextans Sight
+
+- **Update the "FDP Migration" plan: Sight no longer uses GraphDB.** (Mark, 2026-12-16.)
+  `FDP_Migration/sextans_migrate.py` and its README are written for GraphDB: the script talks to
+  GraphDB's REST API and refuses to run without a `127.0.0.1:<port>:7200` port binding in the
+  compose file. Sight now runs on Virtuoso, and since 2026-12-16 Virtuoso has no host port at
+  all and sits on an internal Docker network. So a Virtuoso version has to reach the store
+  another way, e.g. `docker compose exec virtuoso isql ...` or a short-lived container on the
+  install's backend network. Still missing from before: moving an *existing* GraphDB-era Sight
+  install's data to Virtuoso, and upgrading old installs on older MongoDB majors.
+
+- **A version of the FDP that drops MongoDB and keeps its data in Virtuoso instead.** (Mark,
+  2026-12-16.) Goal: a smaller CVE surface. `mdb` is 76 of the 119 rows in the 2026-12-16
+  register (1 CRITICAL, 29 HIGH), more than all the other images together, and it is a
+  general-purpose Debian/Ubuntu-based image to scan and patch every time. Not necessarily the same
+  Virtuoso instance as the metadata, but the same `fairdatasystems/virtuoso` image, so one image
+  less to scan and patch. Work on the FDP fork (`markwilkinson/FAIRDataPoint`,
+  `feature/virtuoso-repository`). Size of the job, from the fork's source (2026-12-16): 12 Spring
+  Data `MongoRepository` interfaces (users, memberships, API keys, settings, index settings,
+  metadata schemas and drafts, resource definitions, metadata state, saved search queries, index
+  entries, events), plus the per-resource access-control lists stored through
+  `spring-security-acl-mongodb`, plus the Mongock data migrations. Each needs an RDF/SPARQL
+  equivalent, and the ACLs need a replacement ACL store. This is a deliberate long-lived fork:
+  the FDP core team (in daily contact with Mark) has no plan to drop Mongo, and at most may move to
+  PostgreSQL, which would swap one database dependency for another rather than reduce them. Mark
+  accepts the cost of keeping the fork in step with upstream. To keep that cost down, keep the
+  change behind the existing repository interfaces where possible, so upstream merges touch as
+  few files as possible.
+
 ## Sextans Fix
 
 - **Recommend/enforce deletion of processed CSV and RDF files after a successful load.**

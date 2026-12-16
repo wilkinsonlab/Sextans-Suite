@@ -157,7 +157,9 @@ each open finding before you decide to deploy or update.
 
 Virtuoso has **no port on the host**. The FAIR Data Point reaches it over the install's own Docker
 network, and nothing in Sight needs it to be reachable from outside; the FDP's own REST API is the
-public interface to your metadata. You can still query Virtuoso from the server itself: see
+public interface to your metadata. That network is also *internal*: Virtuoso and MongoDB cannot
+reach the internet at all. Only the FAIR Data Point itself has internet access, which it needs to
+register with an index. You can still query Virtuoso from the server itself: see
 [Checking and querying your data](#checking-and-querying-your-data) below. (Earlier versions
 published it on `127.0.0.1` only so that these checks could be done in a browser.)
 

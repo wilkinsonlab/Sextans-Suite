@@ -118,7 +118,10 @@ each open finding before you decide to deploy or update.
 #### Virtuoso
 
 Virtuoso has **no port on the host**. The other containers reach it over the install's own Docker
-network, and nothing in the pipeline needs it to be reachable from outside. You can still query it
+network, and nothing in the pipeline needs it to be reachable from outside. That network is also
+*internal*: Virtuoso, the CARE-SM Toolkit and the YARRRML transformer cannot reach the internet at
+all, so even if one of them were compromised it could not send your data anywhere. Only
+`cde-box-daemon` has internet access, which it needs to fetch the latest CARE-SM-2 mapping. You can still query it
 from the server itself: see [Checking and querying your data](#checking-and-querying-your-data)
 below. (Earlier versions published it on `127.0.0.1` only so that these checks could be done in a
 browser, which was not worth an open port onto patient-level data.)
