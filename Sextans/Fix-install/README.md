@@ -84,7 +84,7 @@ Once you have completed the "Downloading" section of this tutorial, and you have
 bash ./install-sextans-fix.sh
 ```
 
-This script will bootstrap Virtuoso, secured with the password you chose. Virtuoso is a single database per instance -- isolation between different prefix installs sharing a host comes from each install running its own Virtuoso container and volume, not from graph naming. Your record data is written into the named graphs specified by the CARE-SM transformation output itself (one graph per patient record, e.g. *http://my.domain.org/data/&lt;id&gt;_Record*), not into a single graph named after your prefix.
+This script will bootstrap Virtuoso, secured with the password you chose. Virtuoso is a single database per instance -- isolation between different prefix installs sharing a host comes from each install running its own Virtuoso container and volume, not from graph naming. Your record data is written into the named graphs specified by the CARE-SM transformation output itself (one graph per patient record, e.g. *http://my.domain.org/data/&lt;id&gt;_Record*), not into a single graph named after your prefix. The one exception is any triples that a mapping produces without a named graph: these go into your install's own graph, `urn:ACME-sextans-fix` (the `TRIPLESTORE_GRAPH` in your `.env`), which is replaced on every transformation.
 
 ### If you abort installation before it completes...
 
@@ -237,16 +237,17 @@ existing with matching names. A CSV with no matching mapping (or vice versa) is 
 warning in the logs, not treated as an error; it won't block the CARE-SM-2 transformation.
 
 Custom data lands in Virtuoso exactly like CARE-SM-2 data does. One thing to be aware of: each
-transformation clears out the *previous* transformation's data before loading the new data (see
-below) -- but only for graphs under your configured `baseURI`. If you want your custom data to
-participate in that same replace-on-each-run behavior, mint its graphs under `baseURI` too;
-otherwise it will simply accumulate across runs like Virtuoso's own normal behavior.
+transformation replaces the *previous* transformation's data (see below), but only in graphs under
+your configured `baseURI`, plus your install's own graph for triples without a named graph. If you
+want your custom data to be replaced on each run too, mint its graphs under `baseURI`, or leave
+its triples without a graph. Data in graphs anywhere else is never removed, so it accumulates
+across runs.
 
 ---
 
 ## Running the Transformation
 
-Once your CSV data table is located in `Sextans-Fix/data`, you can trigger the transformation by opening  `http://localhost:4567/` in your web browser. 
+Once your CSV data table is located in `Sextans-Fix/data`, you can trigger the transformation by opening `http://localhost:4567/` in a web browser on the server itself (use the trigger port you chose during installation, if it is not 4567). 
 
 Before doing anything else, the trigger pulls the latest CARE-SM-2 model/mapping from its
 upstream repository, so every transformation always uses the current CARE-SM-2 release -- you

@@ -158,8 +158,10 @@ each open finding before you decide to deploy or update.
 Virtuoso has **no port on the host**. The FAIR Data Point reaches it over the install's own Docker
 network, and nothing in Sight needs it to be reachable from outside; the FDP's own REST API is the
 public interface to your metadata. That network is also *internal*: Virtuoso and MongoDB cannot
-reach the internet at all. Only the FAIR Data Point itself has internet access, which it needs to
-register with an index. You can still query Virtuoso from the server itself: see
+reach the internet at all. The FAIR Data Point server and its web client are also on an ordinary
+network: the server needs internet access to register with an index, and the web client serves your
+Sight Server port. The web client can reach only the FDP server, never Virtuoso or MongoDB
+directly. You can still query Virtuoso from the server itself: see
 [Checking and querying your data](#checking-and-querying-your-data) below. (Earlier versions
 published it on `127.0.0.1` only so that these checks could be done in a browser.)
 
@@ -167,9 +169,9 @@ The installer already does the following for you automatically, using the passwo
 at the "Virtuoso dba password" prompt:
 
 1.  Set the `dba` superuser's password -- done automatically during installation, via Virtuoso's
-    own `DBA_PASSWORD` startup setting. Your chosen password is stored (file mode 600) in
-    `application-ACME.yml` and `.env`, alongside a freshly-generated JWT signing secret for the
-    FDP server. There's no separate "turn security on" step -- write access to Virtuoso's SPARQL
+    own `DBA_PASSWORD` startup setting. Your chosen password is stored in `application-ACME.yml`
+    (mode 644, see above) and `.env` (mode 600), alongside a freshly-generated JWT signing secret
+    for the FDP server. There's no separate "turn security on" step -- write access to Virtuoso's SPARQL
     Update endpoint always requires this password.
 2.  Lock down anonymous reads -- by default, Virtuoso's unauthenticated `/sparql` endpoint can
     read every graph in the store. The installer runs a one-time SQL script
