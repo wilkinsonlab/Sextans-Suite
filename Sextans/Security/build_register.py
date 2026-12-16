@@ -194,6 +194,19 @@ MANUAL_DECISIONS = {
         "cross-spawn command injection affects Windows only (batch-file spawning via cmd.exe); yrml "
         "runs on Linux (Alpine), so the vulnerable code path can't run. Pulled in by yarrrml-parser."
     ),
+    # yrml: two more cross-spawn findings on the same 7.0.6 copy, both Windows-only by their own
+    # descriptions (cmd.exe command/argument quoting). Same argument as CVE-2026-137199 above.
+    # Reviewed 2026-12-16.
+    ("yrml", "CVE-2026-137197"): (
+        "NOT REACHABLE",
+        "cross-spawn command injection when the command is not a plain program name -- Windows only "
+        "(cmd.exe quoting); yrml runs on Linux (Alpine). Pulled in by yarrrml-parser."
+    ),
+    ("yrml", "CVE-2026-137198"): (
+        "NOT REACHABLE",
+        "cross-spawn argument injection via backslashes before a double quote -- Windows only "
+        "(cmd.exe argument parsing); yrml runs on Linux (Alpine). Pulled in by yarrrml-parser."
+    ),
 }
 
 # Package-wide dispositions, for packages whose findings all share the same reachability argument

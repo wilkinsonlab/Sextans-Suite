@@ -1,7 +1,7 @@
 
 services:
   virtuoso:
-    image: fairdatasystems/virtuoso:2026-12-03@sha256:503efa3a4822d2f9cfa0665b6e54ef494fa04775fb03783ffb8a065e015968a3
+    image: fairdatasystems/virtuoso:2026-12-16@sha256:eaa9b56a6b2d53e96e58812c49f92e0c1a5e5b01810de7dc75ea0efcafadb963
     restart: always
     hostname: virtuoso
     security_opt:

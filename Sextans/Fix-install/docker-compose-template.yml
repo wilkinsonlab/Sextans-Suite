@@ -1,7 +1,7 @@
 services:
 
   virtuoso:
-    image: fairdatasystems/virtuoso:2026-12-03@sha256:503efa3a4822d2f9cfa0665b6e54ef494fa04775fb03783ffb8a065e015968a3
+    image: fairdatasystems/virtuoso:2026-12-16@sha256:eaa9b56a6b2d53e96e58812c49f92e0c1a5e5b01810de7dc75ea0efcafadb963
     restart: always
     hostname: virtuoso
     security_opt:
@@ -41,7 +41,7 @@ services:
 
 
   cde-box-daemon:
-    image:  fairdatasystems/cdeb2:2026-12-03@sha256:fdf3ce05b2f2227a43c2981bcb193d2d3bb8fd4a27810a095d135ba4ecafef0c    # to use the CARE-SM-2 models with the care-sm-2 toolkit
+    image:  fairdatasystems/cdeb2:2026-12-16@sha256:8aae6ccc4a70fba52035fd5c257e4e525556b9b4b4373773491ef321f3bf3776    # to use the CARE-SM-2 models with the care-sm-2 toolkit
     security_opt:
       - "no-new-privileges:true"
     cap_drop:
@@ -62,9 +62,13 @@ services:
       - ./data:/data
     networks:
       - {PREFIX}-backend
+      # The only service with internet access: it `git pull`s the CARE-SM-2
+      # mapping on every run, and its trigger port can only be published from
+      # a non-internal network. See the networks section below.
+      - {PREFIX}-egress
 
   caresm:
-    image: fairdatasystems/care2:2026-12-03@sha256:949bc13e1b061c48a4d47f6630347e3a9e2c0a4770b0dcd87bdbb7e177b05caa
+    image: fairdatasystems/care2:2026-12-16@sha256:79719c4115f2a0ffe08fa05ce77080b1508d1e322a2c29cac923035b5913d256
     hostname: caresm
     # The image itself has no non-root user baked in, but a plain uid:gid
     # override works cleanly -- verified live, no startup issues.
@@ -81,7 +85,7 @@ services:
       - {PREFIX}-backend
 
   yarrrml-rdfizer:
-    image: fairdatasystems/yrml:2026-12-03@sha256:8a4e583395abcf0f7594e8ea2a7747c60f70a1fde819d1c79a78271f55dfec33
+    image: fairdatasystems/yrml:2026-12-16@sha256:54f5d782d82195dc300fe544b4ce08451fbeb9805e81e1f404242d80baced5cb
     hostname: yarrrml-rdfizer
     security_opt:
       - "no-new-privileges:true"
@@ -107,11 +111,14 @@ volumes:
     external: true
 
 networks:
-  # Note: intentionally NOT `internal: true` -- that flag also blocks Docker from
-  # publishing this network's containers' host ports (verified: it silently drops
-  # the `ports:` mapping entirely), which would break cde-box-daemon's RDF_TRIGGER
-  # port above, and it would cut off cde-box-daemon's `git pull` of the CARE-SM-2
-  # mapping. Segmentation here still
-  # provides real value: services on other networks (none currently, but future
-  # ones) can't reach these containers by hostname.
+  # `internal: true`: nothing on this network can reach the internet, and
+  # nothing on it can publish a host port. Virtuoso, caresm and yarrrml-rdfizer
+  # need neither (checked 2026-12-16: none makes outbound calls at runtime), so
+  # a compromised one cannot send data out or fetch anything. Tested with a full
+  # transformation: caresm, yarrrml-rdfizer and virtuoso could not even resolve
+  # github.com, while the pipeline ran and loaded normally.
   {PREFIX}-backend:
+    internal: true
+  # Ordinary bridge network for cde-box-daemon alone: carries its published
+  # trigger port and its `git pull` from GitHub.
+  {PREFIX}-egress:

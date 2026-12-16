@@ -1,0 +1,2 @@
+Target,VulnerabilityID,Package,InstalledVersion,FixedVersion,Severity,Title,PrimaryURL,BundlerShadowed,BundlerShadowedDetail
+Java,CVE-2026-102554,com.google.guava:guava,33.6.0-jre,33.7.2-android,HIGH,com.google.guava/guava: Google Guava: Denial of Service via unthrottled memory allocation during deserialization,https://avd.aquasec.com/nvd/cve-2026-102554,"",""
