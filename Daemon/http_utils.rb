@@ -34,6 +34,14 @@ module HTTPUtils
 		uri.password = pass
 		digest_auth = Net::HTTP::DigestAuth.new
 		http = Net::HTTP.new(uri.host, uri.port)
+		# The data upload is one PUT of the whole transformation output (78 MB for a
+		# 5,000-row table), which Virtuoso can take minutes to ingest. Net::HTTP's
+		# defaults broke it: a 60 s read timeout, and a silent re-send of PUT (it
+		# counts PUT as idempotent) when that timeout fires -- the same defaults
+		# behind issue #6. Found 2026-12-16: the upload failed after ~2 min with
+		# only part of the data loaded. Wait long, never re-send.
+		http.read_timeout = 6 * 60 * 60
+		http.max_retries = 0
 
 		challenge_req = http_method_class.new(uri)
 		challenge_req['Content-Type'] = content_type

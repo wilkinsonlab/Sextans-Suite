@@ -3,6 +3,7 @@
 require 'sinatra'
 require 'rest-client'
 require './http_utils'
+require './nquads_graph'
 require 'open3'
 require 'cgi'
 require 'fileutils'
@@ -129,7 +130,12 @@ get '/' do
       halt 500, 'The CARE transformation failed, so nothing was loaded and the existing data ' \
                 "was kept. See the docker log.\n"
     end
-    load_cde
+    begin
+      load_cde
+    rescue StandardError => e
+      warn "LOAD FAILED: #{e.message}"
+      halt 500, "Loading into Virtuoso failed: #{e.message} See the docker log.\n"
+    end
     cleanup
     metadata_update
     "Execution complete.  See docker log for errors (if any)\n\n"
@@ -259,9 +265,9 @@ def custom_type_names
   end
 end
 
-# Returns false if the CARE transform failed. load_cde clears every data graph
-# in Virtuoso before writing, so loading after a failed CARE transform would
-# replace the last good data with partial or empty output. A failed custom
+# Returns false if the CARE transform failed. Loading replaces every record
+# graph in Virtuoso, so loading after a failed CARE transform would replace the
+# last good data with partial or empty output. A failed custom
 # type stays non-fatal, as before.
 def execute
   warn 'executing transform'
@@ -293,12 +299,44 @@ def load_cde
     concatenated += content
     warn "The length of the content to upload is now #{concatenated.length}"
   end
+  concatenated, added, unparsed = NQuadsGraph.assign_default_graph(concatenated, staging_graph)
+  warn "Gave #{added} graph-less triple(s) the graph #{staging_graph} (becomes #{install_graph})" if added.positive?
+  warn "WARNING: #{unparsed} line(s) were not recognised as N-Quads statements; sent unchanged" if unparsed.positive?
   File.write('/tmp/check.nq', concatenated)
 
-  write_to_virtuoso(concatenated)
+  write_to_virtuoso(concatenated, staged: added.positive?)
 end
 
-def write_to_virtuoso(concatenated)
+# The install's own graph (e.g. urn:acme-sextans-fix). Graph-less triples from
+# the mappings end up here (see NQuadsGraph); it is replaced on every load.
+def install_graph
+  ENV['TRIPLESTORE_GRAPH'] || ENV.fetch('GRAPHDB_REPONAME')
+end
+
+# Graph-less triples are uploaded here first and moved into install_graph only
+# once the whole upload has succeeded, so a failed load leaves install_graph as
+# it was.
+def staging_graph
+  "#{install_graph}-loading"
+end
+
+UPLOAD_BATCH_LINES = 20_000
+UPLOAD_ATTEMPTS = 3
+
+# Replaces the previously loaded data with this run's. Nothing the previous
+# load put in the store is removed until every batch of the new one is in:
+#   1. clear the staging graph (in case a crashed run left one), and any record
+#      graph that this run is about to reload under the same name (POST adds to
+#      a graph, it does not replace it);
+#   2. POST the new data in batches;
+#   3. only once every batch succeeded: MOVE the staging graph onto the install
+#      graph, clear urn:dummy, and clear the previous run's record graphs.
+# If a batch fails for good, everything this run added is removed again, the
+# previous data stays, and the run fails (HTTP 500). The one exception is a
+# graph cleared in step 1, which cannot be restored; CARE-SM never has any
+# (its YARRRML mints a fresh `this:$(uniqid)_Record` graph per CSV row, with a
+# timestamp-based uniqid), only a custom mapping with fixed graph names would.
+def write_to_virtuoso(concatenated, staged: false)
   # Legacy names (GraphDB_User/GraphDB_Pass/GRAPHDB_REPONAME) are still honoured so
   # a Sextans Fix install created before the rename keeps working when only this
   # image is updated -- its compose file and .env still use the old names.
@@ -306,57 +344,98 @@ def write_to_virtuoso(concatenated)
   pass = ENV['TRIPLESTORE_PASS'] || ENV.fetch('GraphDB_Pass', nil)
   network = ENV['networkname'] || 'virtuoso'
 
-  clear_all_graphs(network, user, pass)
+  old_graphs = existing_data_graphs(network, user, pass).to_set
+  new_graphs = NQuadsGraph.graphs(concatenated) - [staging_graph]
 
-  # A graph URI (e.g. urn:{prefix}:sextans-fix), not a bare repository name --
-  # Virtuoso is one-instance-one-database with no separate "repository" concept;
-  # isolation between different prefix installs is via named graph instead.
-  #
-  # This ?graph= target is actually never consulted for n-quads content --
-  # each quad carries its own embedded graph URI (CARE-SM's YARRRML mints a
-  # fresh `this:$(uniqid)_Record` graph per patient record), and Virtuoso
-  # routes each quad to that graph regardless of this parameter, same as any
-  # conformant SPARQL 1.1 Graph Store Protocol implementation. Left in place
-  # since the Graph Store Protocol's PUT still requires *a* target graph
-  # parameter to be present in the request, and it's harmless as a no-op.
-  graph = ENV['TRIPLESTORE_GRAPH'] || ENV.fetch('GRAPHDB_REPONAME')
-  url = "http://#{network}:8890/sparql-graph-crud-auth?graph=#{CGI.escape(graph)}"
+  clear_graph(network, staging_graph, user, pass)
+  reloaded = new_graphs & old_graphs
+  unless reloaded.empty?
+    warn "Clearing #{reloaded.size} graph(s) this run reloads under the same name " \
+         '(these cannot be restored if the upload fails)'
+    reloaded.each { |g| clear_graph(network, g, user, pass) }
+  end
 
-  # Virtuoso's Graph Store Protocol write endpoint requires real HTTP Digest auth
-  # and rejects Basic auth outright (401, no retry) -- HTTPUtils.put (rest-client)
-  # only ever sends Basic, so it can't authenticate here. See HTTPUtils.put_digest.
-  response = HTTPUtils.put_digest(url, 'application/n-quads', concatenated, user, pass)
-  warn "Virtuoso write response: #{response.code} #{response.message}"
-  response
+  batches = upload_batches(concatenated)
+  warn "Uploading #{concatenated.length} bytes to Virtuoso in #{batches.length} batch(es)"
+  batches.each_with_index do |batch, i|
+    next if post_batch(network, batch, user, pass, i + 1, batches.length)
+
+    added = new_graphs - old_graphs
+    warn "Upload FAILED -- removing the #{added.size} graph(s) this run had added; the previous data is kept"
+    (added.to_a << staging_graph).each { |g| clear_graph(network, g, user, pass) }
+    raise 'Loading into Virtuoso failed (see the log above); the previously loaded data was kept.'
+  end
+
+  if staged
+    move_graph(network, staging_graph, install_graph, user, pass)
+  else
+    clear_graph(network, install_graph, user, pass)
+  end
+  # urn:dummy is where Virtuoso filed graph-less triples before 2026-12-16.
+  clear_graph(network, 'urn:dummy', user, pass)
+  stale = old_graphs - new_graphs
+  warn "Upload complete. Clearing #{stale.size} graph(s) from the previous load"
+  stale.each { |g| clear_graph(network, g, user, pass) }
 end
 
-def clear_all_graphs(network, user, pass)
-  # GraphDB's old write path (PUT /repositories/{repo}/statements, no
-  # ?context=) replaced the *entire* repository's contents on every
-  # transform -- a real snapshot, not an accumulation. Virtuoso's write path
-  # above can't reproduce that the same way (each record lands in its own
-  # freshly-minted graph, never the same URI twice), so without this, every
-  # run's data would just pile up forever alongside every previous run's.
-  #
-  # SPARQL's own "CLEAR ALL" does NOT do this on Virtuoso -- confirmed live:
-  # it reports success but leaves real data graphs untouched (only
-  # Virtuoso's own reserved/system graphs seem to be in scope for "ALL").
-  # Explicit "CLEAR GRAPH <uri>" does work, so: enumerate every graph whose
-  # URI starts with the configured baseURI (CARE-SM's YARRRML mints all of
-  # its per-record graphs under `this:`, i.e. baseURI -- never touches
-  # Virtuoso's own internal graphs, which don't match that prefix) and clear
-  # each one individually before writing fresh data.
-  #
-  # Scope limitation: this only clears graphs under baseURI. A custom
-  # datatype's own YARRRML (see the custom/ pipeline) is free to mint graphs
-  # under any URI it likes; if it wants this same replace-on-write behavior,
-  # its graphs need to live under baseURI too -- otherwise they accumulate
-  # like everything did before this fix.
+# SPARQL MOVE replaces the target graph's content with the source's in one
+# update (checked on Virtuoso 2026-12-16).
+def move_graph(network, from, to, user, pass)
+  url = "http://#{network}:8890/sparql-auth"
+  update = "MOVE #{sparql_iri_literal(from)} TO #{sparql_iri_literal(to)}"
+  response = HTTPUtils.post_digest(url, 'application/x-www-form-urlencoded',
+                                   "update=#{CGI.escape(update)}", user, pass)
+  warn "Moved graph #{from} to #{to}: #{response.code} #{response.message}"
+  return if response.code.to_i.between?(200, 299)
+
+  raise "The new data is loaded, but moving #{from} to #{to} failed (HTTP #{response.code}); " \
+        'the previous load\'s records are still in the store too. Run the load again.'
+end
+
+# Batches of whole lines. Virtuoso's N-Quads loader deadlocked (error 40001) on
+# one 78 MB POST of a 5,000-row load (2026-12-16); 15 MB went through. Blank
+# node labels only mean something within one document, so content with blank
+# nodes (possible from a custom mapping; CARE-SM's has none) is sent unsplit.
+def upload_batches(concatenated)
+  return [concatenated] if NQuadsGraph.blank_nodes?(concatenated)
+
+  concatenated.each_line.each_slice(UPLOAD_BATCH_LINES).map(&:join)
+end
+
+# POST (add), never PUT (replace). Virtuoso applies PUT's "replace the graph"
+# per internal batch of the body, so a record whose lines straddled a batch
+# boundary was wiped and only partly re-added: 85 of 5,000 records arrived
+# with 1-46 of their 52 quads (reproduced 2026-12-16; POST loaded all 52).
+# Re-sending a batch after a deadlock is safe: adding a quad twice is a no-op.
+#
+# Virtuoso routes each quad to its own embedded graph and ignores the ?graph=
+# target, even for graph-less triples (it puts those in urn:dummy -- hence
+# load_cde gives every line a graph). The protocol still requires the
+# parameter. Virtuoso's write endpoint needs HTTP Digest auth, not Basic.
+def post_batch(network, batch, user, pass, number, total)
+  url = "http://#{network}:8890/sparql-graph-crud-auth?graph=#{CGI.escape(install_graph)}"
+  UPLOAD_ATTEMPTS.times do |attempt|
+    response = HTTPUtils.post_digest(url, 'application/n-quads', batch, user, pass)
+    return true if response.code.to_i.between?(200, 299)
+
+    detail = response.body.to_s[%r{<xmp>(.*?)</xmp>}m, 1] || response.body.to_s[0, 300]
+    warn "Batch #{number}/#{total}: Virtuoso answered #{response.code} (attempt #{attempt + 1}/#{UPLOAD_ATTEMPTS}): #{detail}"
+    return false unless detail.to_s.match?(/deadlock|40001/i)
+
+    sleep 2 * (attempt + 1)
+  end
+  false
+end
+
+# Every data graph this install has loaded before: the record graphs under
+# baseURI. (SPARQL's "CLEAR ALL" does not clear Virtuoso's data graphs --
+# confirmed live -- so graphs are listed and cleared one by one.) A custom
+# datatype's YARRRML must also mint its graphs under baseURI for them to be
+# replaced on each load; graph-less triples are handled via the install graph.
+def existing_data_graphs(network, user, pass)
   baseuri = ENV.fetch('baseURI', 'http://example.org/')
   baseuri = 'http://example.org/' if baseuri.empty?
-  graphs = data_graphs_under(network, baseuri, user, pass)
-  warn "Clearing #{graphs.length} existing data graph(s) under #{baseuri} before this write"
-  graphs.each { |g| clear_graph(network, g, user, pass) }
+  data_graphs_under(network, baseuri, user, pass)
 end
 
 def data_graphs_under(network, baseuri, user, pass)
