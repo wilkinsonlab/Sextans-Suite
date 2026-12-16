@@ -73,38 +73,26 @@ fi
 echo ""
 echo ""
 echo ""
-# VIRTUOSO_PORT handling (GDB_PORT is the pre-rename name, still honoured if set)
-VIRTUOSO_PORT="${VIRTUOSO_PORT:-$GDB_PORT}"
-if [ -z "$VIRTUOSO_PORT" ]; then
-  read -p "Enter the port where your Virtuoso database will serve (e.g. 8890): " VIRTUOSO_PORT
-fi
-
-if [ -z "$VIRTUOSO_PORT" ]; then
-  echo "Error: No port specified for Virtuoso."
-  exit 1
-fi
-
-if ! [[ "$VIRTUOSO_PORT" =~ ^[0-9]+$ ]] || (( VIRTUOSO_PORT < 1 || VIRTUOSO_PORT > 65535 )); then
-  echo "Error: Invalid port '$VIRTUOSO_PORT' – must be a number between 1 and 65535."
-  exit 1
-fi
-
-if is_banned_port "$VIRTUOSO_PORT"; then
-  echo "Error: Port $VIRTUOSO_PORT is restricted in many web browsers (including Firefox and Chrome) for security reasons."
-  echo "This will prevent users from connecting to your server through those browsers."
-  echo "Please choose a different port. Safe common options include 3000, 4000, 5000, 7200, 8080, 8000, or 9000."
-  exit 1
-fi
-
-echo ""
-echo ""
-echo ""
-if [ -z $RDF_TRIGGER ]; then
+# No Virtuoso port is asked for: Virtuoso publishes no host port. Every container
+# reaches it over the compose network (virtuoso:8890), and the README's
+# data checks run isql inside the Virtuoso container. (VIRTUOSO_PORT/GDB_PORT,
+# if still set by an older install script, are simply ignored.)
+if [ -z "$RDF_TRIGGER" ]; then
   read -p "Enter the port that will trigger your CSV to CARE-SM Data transformation (e.g. 4567): " RDF_TRIGGER
-  if [ -z $RDF_TRIGGER ]; then
-    echo "invalid..."
-    exit 1
-  fi
+fi
+
+if ! [[ "$RDF_TRIGGER" =~ ^[0-9]+$ ]] || (( RDF_TRIGGER < 1 || RDF_TRIGGER > 65535 )); then
+  echo "Error: Invalid port '$RDF_TRIGGER' – must be a number between 1 and 65535."
+  exit 1
+fi
+
+# The trigger port is opened in a web browser (see README), so refuse ports
+# that browsers block.
+if is_banned_port "$RDF_TRIGGER"; then
+  echo "Error: Port $RDF_TRIGGER is restricted in many web browsers (including Firefox and Chrome) for security reasons."
+  echo "This will prevent you from triggering a transformation from those browsers."
+  echo "Please choose a different port. Safe common options include 3000, 4000, 4567, 5000, 8080, 8000, or 9000."
+  exit 1
 fi
 
 
@@ -155,7 +143,6 @@ echo ""
 cd bootstrap_fix
 cp docker-compose-template.yml "docker-compose-${P}.yml"
 sed -i'' -e "s/{PREFIX}/${P}/" "docker-compose-${P}.yml"
-sed -i'' -e "s/{VIRTUOSO_PORT}/${VIRTUOSO_PORT}/" "docker-compose-${P}.yml"
 sed -i'' -e "s%{VIRTUOSO_PASS}%${VIRTUOSO_PASSWORD}%" "docker-compose-${P}.yml"
 
 $DOCKER_COMPOSE -f "docker-compose-${P}.yml" up --build -d
@@ -208,7 +195,6 @@ cp ./Sextans-Fix/.env_template "./${P}-Sextans-Fix/.env"
 
 cp ./docker-compose-template.yml "./${P}-Sextans-Fix/docker-compose-${P}.yml"
 sed -i'' -e "s/{PREFIX}/${P}/" "./${P}-Sextans-Fix/docker-compose-${P}.yml"
-sed -i'' -e "s/{VIRTUOSO_PORT}/${VIRTUOSO_PORT}/" "./${P}-Sextans-Fix/docker-compose-${P}.yml"
 sed -i'' -e "s/{RDF_TRIGGER}/${RDF_TRIGGER}/" "./${P}-Sextans-Fix/docker-compose-${P}.yml"
 sed -i'' -e "s/{SEXTANS_DB_NAME}/${P}-sextans-fix/" "./${P}-Sextans-Fix/.env"
 sed -i'' -e "s%{VIRTUOSO_PASS}%${VIRTUOSO_PASSWORD}%" "./${P}-Sextans-Fix/.env"

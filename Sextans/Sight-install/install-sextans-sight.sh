@@ -123,30 +123,10 @@ echo ""
 echo ""
 echo ""
 
-# VIRTUOSO_PORT handling (GDB_PORT is the pre-rename name, still honoured if set)
-VIRTUOSO_PORT="${VIRTUOSO_PORT:-$GDB_PORT}"
-if [ -z "$VIRTUOSO_PORT" ]; then
-  echo "The next question relates to the Virtuoso database that contains your Sight metadata. "
-  echo "By default, this will NOT be exposed after installation, but we capture the port number here so that it can easily be switched ON for troubleshooting or maintenance. "
-  read -p "Enter the port where your Virtuoso database will serve (e.g. 8890): " VIRTUOSO_PORT
-fi
-
-if [ -z "$VIRTUOSO_PORT" ]; then
-  echo "Error: No port specified for Virtuoso."
-  exit 1
-fi
-
-if ! [[ "$VIRTUOSO_PORT" =~ ^[0-9]+$ ]] || (( VIRTUOSO_PORT < 1 || VIRTUOSO_PORT > 65535 )); then
-  echo "Error: Invalid port '$VIRTUOSO_PORT' – must be a number between 1 and 65535."
-  exit 1
-fi
-
-if is_banned_port "$VIRTUOSO_PORT"; then
-  echo "Error: Port $VIRTUOSO_PORT is restricted in many web browsers (including Firefox and Chrome) for security reasons."
-  echo "This will prevent users from connecting to your server through those browsers."
-  echo "Please choose a different port. Safe common options include 3000, 4000, 5000, 7200, 8080, 8000, or 9000."
-  exit 1
-fi
+# No Virtuoso port is asked for: Virtuoso publishes no host port. fdp (and the
+# config step below) reach it over the Docker network (virtuoso:8890), and the
+# README's data checks run isql inside the Virtuoso container.
+# (VIRTUOSO_PORT/GDB_PORT, if still set by an older install script, are ignored.)
 
 
 echo ""
@@ -205,7 +185,6 @@ echo ""
 cd bootstrap_sight
 cp docker-compose-template.yml "docker-compose-${P}.yml"
 sed -i'' -e "s/{PREFIX}/${P}/" "docker-compose-${P}.yml"
-sed -i'' -e "s/{VIRTUOSO_PORT}/${VIRTUOSO_PORT}/" "docker-compose-${P}.yml"
 sed -i'' -e "s%{VIRTUOSO_PASS}%${VIRTUOSO_PASSWORD}%" "docker-compose-${P}.yml"
 $DOCKER_COMPOSE -f "docker-compose-${P}.yml" down
 sleep 10
@@ -274,7 +253,6 @@ sed -i'' -e "s/{PREFIX}/${P}/" "./${P}-Sextans-Sight/docker-compose-${P}.yml"
 echo "2"
 sed -i'' -e "s/{FDP_PORT}/${FDP_PORT}/" "./${P}-Sextans-Sight/docker-compose-${P}.yml"
 echo "3"
-sed -i'' -e "s/{VIRTUOSO_PORT}/${VIRTUOSO_PORT}/" "./${P}-Sextans-Sight/docker-compose-${P}.yml"
 echo "4"
 sed -i'' -e "s/{PREFIX}/${P}/" "./${P}-Sextans-Sight/fdp/application-${P}.yml"
 echo "5"

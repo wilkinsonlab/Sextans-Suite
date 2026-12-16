@@ -74,8 +74,9 @@ services:
       - "SPARQL_UPDATE=true"
     mem_limit: 2g
     cpus: 2
-    ports:
-      - 127.0.0.1:{VIRTUOSO_PORT}:8890
+    # No host port: fdp (and, during install, the config step) reaches Virtuoso
+    # over the compose network (virtuoso:8890), and the README's data checks run
+    # isql inside this container (`docker compose exec virtuoso isql ...`).
     volumes:
       - {PREFIX}-virtuoso:/opt/virtuoso-opensource/database
       # Only takes effect if this compose file is ever what actually creates
@@ -125,10 +126,12 @@ volumes:
     external: true
 
 networks:
-  # Note: intentionally NOT `internal: true` on the backend network -- that flag
-  # also blocks Docker from publishing containers' host ports on it (verified:
-  # it silently drops the `ports:` mapping entirely), which would break Virtuoso's
-  # troubleshooting port above. The two-network split still provides real value:
-  # fdp_client can only ever reach `fdp`, never virtuoso/mongo directly.
+  # Note: the backend network is not `internal: true`. That flag silently drops
+  # any host port published on the network (verified), which is why it was
+  # left off while Virtuoso had a troubleshooting port. Since 2026-12-16 nothing
+  # on backend publishes a port (fdp_client's port is on frontend), so it could
+  # now be made internal -- not done yet, as it has not been tested. The
+  # two-network split still provides real value: fdp_client can only ever
+  # reach `fdp`, never virtuoso/mongo directly.
   {PREFIX}-backend:
   {PREFIX}-frontend:

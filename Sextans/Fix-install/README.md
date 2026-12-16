@@ -58,16 +58,15 @@ git clone https://github.com/wilkinsonlab/Sextans-Suite.git
 
 ## Preparing for Installation
 
-At the beginning of the installation process you are asked four questions:
+At the beginning of the installation process you are asked three questions:
 
 ### A Prefix for your installation
 The prefix is used as a "namespace" to isolate indepdent Fix installations from one another.  This allows you to run multiple CARE-SM Data servers on the same machine.  The prefix is used for the docker network, docker volumes, and appears in the configuration files and docker-compose yaml files.  This can be any set of letter/number characters.  Please do not use punctuation characters.  e.g. 'euronmd1'  We will use *'ACME'* for the remainder of this document.
 
-### Port for your Virtuoso database
-This is the port that will be used by the Virtuoso database.  This is validated against a list of "banned" ports (ports that are likely to be used by other software on your system).  It is a good idea to stay in the range of ~4000-10000.  By detault, this port is disabled after installation, so your Virtuoso instance cannot be accessed.  This port does NOT need to be enabled for the regular operation of Sight, and should be disabled when not needed.
-
 ### Port for the transformation daemon
-This is the port that will listen for requests to trigger a data transformation. It responds only to an "empty" HTTP GET request, does not allow any parameters, and does not process the HTTP request in any way.
+This is the port that will listen for requests to trigger a data transformation. It responds only to an "empty" HTTP GET request, does not allow any parameters, and does not process the HTTP request in any way. It is bound to `127.0.0.1`, so it can only be reached from the server itself. You open it in a web browser, so the installer refuses ports that browsers block; a port in the range ~4000-10000, such as 4567, is a safe choice.
+
+Earlier versions of the installer also asked for a Virtuoso port. Virtuoso no longer has a port on the host at all; see [Securing your Sextans Fix server](#securing-your-sextans-fix-server).
 
 ### Virtuoso dba password
 Virtuoso ships with no password set for its `dba` superuser until one is configured. The
@@ -104,7 +103,7 @@ docker-compose -f docker-compose-ACME.yml up
 
 ```
 
-Your Fix server is now running at whatever port you selected.
+Your Fix server is now running. Its only port on the host is the transformation trigger port you chose.
 
 ## Securing your Sextans Fix server
 
@@ -116,13 +115,13 @@ published -- see [Security & vulnerability transparency](../Security/VULNERABILI
 how to look up what applies to the image tag you're running, and how to read our disposition on
 each open finding before you decide to deploy or update.
 
-These are the default login details and locations:
-
 #### Virtuoso
 
-| Service name | Local deployment                                | Production deployment |
-| ------------ | ----------------------------------------------- | --------------------- |
-| Virtuoso     | [http://localhost:8890](http://localhost:8890/) | SHOULD NOT BE VISIBLE |
+Virtuoso has **no port on the host**. The other containers reach it over the install's own Docker
+network, and nothing in the pipeline needs it to be reachable from outside. You can still query it
+from the server itself: see [Checking and querying your data](#checking-and-querying-your-data)
+below. (Earlier versions published it on `127.0.0.1` only so that these checks could be done in a
+browser, which was not worth an open port onto patient-level data.)
 
 The installer already does the following for you automatically, using the password you provided
 at the "Virtuoso dba password" prompt:
@@ -141,40 +140,40 @@ Record data is written into per-record named graphs produced by the CARE-SM tran
 itself, in a single Virtuoso database per install.
 
 
-### Querying your data: why Conductor's SPARQL box shows nothing
+### Checking and querying your data
 
-The natural way to check that a transformation worked is to open Virtuoso Conductor
-(`http://localhost:<your Virtuoso port>/conductor`, log in as `dba`), go to **Linked Data > SPARQL**,
-and run something like `select distinct ?t where {?s a ?t}`. **This will return no rows, even though
-your data is there and you are logged in as `dba`.** It does not mean the load failed.
+To check that a transformation loaded, run a SPARQL query as `dba` with Virtuoso's own `isql`
+tool, inside the Virtuoso container. From your `ACME-Sextans-Fix` folder, this counts the triples
+in each record graph:
 
-This is a side-effect of the anonymous-read lockdown described above, not a bug. Virtuoso's plain
-`/sparql` endpoint serves unauthenticated requests as its built-in anonymous `nobody` user, and the
-installer has removed that user's read access to every graph -- so it (correctly) sees an empty
-store. Being logged in to Conductor doesn't help: as far as we can tell the SPARQL box there queries
-that same anonymous endpoint, and returns an empty result (just the column header) instead of an
-error. Your data is only visible through a Digest-authenticated request. Any of these work:
+```
+docker compose -f docker-compose-ACME.yml exec virtuoso isql 1111 dba "<your dba password>" \
+  'EXEC=SPARQL SELECT ?g (COUNT(*) AS ?triples) WHERE { GRAPH ?g { ?s ?p ?o } FILTER(STRSTARTS(STR(?g), "http://my.domain.org/data/")) } GROUP BY ?g LIMIT 20;'
+```
 
-*   **The authenticated SPARQL form:** open `http://localhost:<your Virtuoso port>/sparql-auth` and,
-    when the browser prompts, log in as `dba` with the password from your `.env`
-    (`TRIPLESTORE_PASS`). This is the same query editor, but runs as `dba`.
-*   **Conductor's Interactive SQL (ISQL)**, in Conductor's left-hand menu. Prefix the query with
-    `SPARQL` and end it with a semicolon: `SPARQL select distinct ?t where {?s a ?t};`
-*   **The command line:**
-    ```
-    curl --digest -u dba:$TRIPLESTORE_PASS http://localhost:<your Virtuoso port>/sparql-auth \
-      -H 'Accept: text/csv' --data-urlencode 'query=select distinct ?t where {?s a ?t}'
-    ```
+and this counts the records loaded:
 
-Queries run as `dba` also return Virtuoso's own system types and graphs mixed in with yours. To hide
-them, filter e.g. `FILTER(!STRSTARTS(STR(?t), "http://www.openlinksw.com"))`, or restrict the query to
-your record graphs (which live under your `baseURI`).
+```
+docker compose -f docker-compose-ACME.yml exec virtuoso isql 1111 dba "<your dba password>" \
+  'EXEC=SPARQL SELECT (COUNT(DISTINCT ?g) AS ?records) WHERE { GRAPH ?g { ?s ?p ?o } FILTER(STRSTARTS(STR(?g), "http://my.domain.org/data/")) };'
+```
 
-**Please don't "fix" this by giving the anonymous user read access back**
-(`DB.DBA.RDF_DEFAULT_USER_PERMS_SET('nobody', 1)` or similar). That would make every record in the
-store readable by anyone who can reach the Virtuoso port -- which, for patient-level data, is
-exactly the exposure the lockdown exists to prevent. A convenient Conductor SPARQL box is not worth it;
-use one of the authenticated routes above.
+Replace `http://my.domain.org/data/` with the `baseURI` in your `.env` (your record graphs all live
+under it), and `<your dba password>` with `TRIPLESTORE_PASS` from `.env`. Any query must start with
+`SPARQL` and end with a semicolon. With the older standalone binary, write `docker-compose` instead
+of `docker compose`.
+
+Two things to know:
+
+*   **The password is on the command line**, so other users of this server can see it in the
+    process list while the command runs. Run it on a server where only administrators have
+    accounts, which is how Fix is meant to be deployed anyway.
+*   **Query as `dba`, as above.** Virtuoso's unauthenticated SPARQL endpoint returns no rows, even
+    though your data is there, because the installer removed anonymous read access to every graph
+    (see above). An empty result there does not mean the load failed. **Please don't "fix" this by
+    giving the anonymous user read access back** (`DB.DBA.RDF_DEFAULT_USER_PERMS_SET('nobody', 1)`
+    or similar): that would make every record readable by anything that can reach Virtuoso, which
+    for patient-level data is exactly the exposure the lockdown exists to prevent.
 
 ### Delete processed data files once they're safely loaded
 

@@ -6,6 +6,26 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed: Virtuoso no longer has a host port, in Fix or Sight (2026-12-16)
+
+- **Removed `127.0.0.1:<VIRTUOSO_PORT>:8890` from the Fix, Sight and both bootstrap compose
+  templates** (and their `Security/` masters). Nothing used it: every container, and the Sight
+  installer's config step, reaches Virtuoso over the Docker network. It existed only for the
+  README's browser checks (Conductor, `/sparql-auth`), and the READMEs wrongly said it was
+  disabled after installation.
+- **Both installers no longer ask for a Virtuoso port.** The Fix installer now applies its
+  browser-blocked-port check to the transformation trigger port instead, the one people open in
+  a browser.
+- **README "Checking and querying your data" sections rewritten** around
+  `docker compose exec virtuoso isql`, run as `dba`.
+- Tested with real throwaway installs of both. Fix: transformation loaded over the Docker
+  network, and the README's record-count query worked. Sight: FDP served through its client,
+  and the README query listed the stored metadata.
+- **Mark Wilkinson** questioned why Fix exposed the port at all, which started this, and asked
+  for the same check on Sight.
+- Not changed: `FDP_Migration/sextans_migrate.py` still expects a GraphDB port binding. It
+  predates Virtuoso and does not work with it either way (see the open migration tooling gap).
+
 ### Fixed: issue #6 real root cause (2026-12-16)
 
 - **The transform was started twice by the daemon's own HTTP client, not by a browser.** `cdeb2`
