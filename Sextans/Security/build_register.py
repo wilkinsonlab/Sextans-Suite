@@ -43,6 +43,14 @@ IMAGE_INFO = {
                             "move this back to 'vendor' once an official FDP release includes "
                             "Virtuoso support and fdpserv2 goes back to vendor-pull-and-patch. "
                             "See the dedicated note in VULNERABILITY_TRIAGE.md."},
+    "fdpserv3":  {"exposure": 1, "control": "owned",
+                   "note": "FAIR Data Point server with MongoDB removed (Virtuoso support plus "
+                            "its application data in a second Virtuoso, the `store` service, "
+                            "used over SQL). Same exposure as fdpserv2 (fdp_client proxies its "
+                            "full REST API to the public internet). Built from our own fork "
+                            "branch (markwilkinson/FAIRDataPoint, feature/mongo-free). Unlike "
+                            "fdpserv2, 'owned' is permanent: the FDP core team keeps MongoDB, so "
+                            "this fork is maintained by us for as long as Sextans uses it."},
     "virtuoso":  {"exposure": 2, "control": "vendor",
                    "note": "Virtuoso triple store, shared by Sextans Fix and Sextans Sight. "
                             "No published port to the internet directly; reachable only from "
