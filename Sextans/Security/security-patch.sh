@@ -163,6 +163,7 @@ find ./security_scan_output -maxdepth 1 -type f \( -name '*.json' -o -name '*.cs
 image="openlink/virtuoso-opensource-7:7.2.17-alpine"
 name="virtuoso"
 outputfile=("./security_scan_output/scanresults_${name}_${timestamp}.json")
+docker rm -f "${name}" >/dev/null 2>&1 || true  # clear a leftover from an interrupted run
 docker run -d --name ${name} ${image}
 echo ""
 echo ""
@@ -222,6 +223,7 @@ outputfile=("./security_scan_output/scanresults_${name}_${timestamp}.json")
 echo ""
 echo ""
 echo "updating ${name}"
+docker rm -f "${name}" >/dev/null 2>&1 || true  # clear a leftover from an interrupted run
 docker run -d --name ${name} ${image} tail -f /dev/null
 # use the appropriate distribution upgrade tool for that container’s operating system
 docker exec -u root ${name} sh -c "apk update && apk upgrade --no-cache --force-missing-repositories"
@@ -247,6 +249,7 @@ echo "END"
 image="mongo:7.0"
 name="mdb"
 outputfile=("./security_scan_output/scanresults_${name}_${timestamp}.json")
+docker rm -f "${name}" >/dev/null 2>&1 || true  # clear a leftover from an interrupted run
 docker run -d --name ${name} ${image}
 # use the appropriate distribution upgrade tool for that container’s operating system
 echo ""
