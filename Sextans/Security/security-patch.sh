@@ -361,8 +361,12 @@ if [ "$(echo "${autopatch_log}" | tail -1)" = "CHANGED" ]; then
       # isolate cwd/variables, never git's on-disk HEAD. Left unrestored, the run would leave the
       # caller's own Sextans-Suite checkout switched to this new branch. Capture and restore right
       # after committing.
+      # The branch starts from origin/main, the PR's target, not from whatever is checked out: run from
+      # a feature branch, it would otherwise carry that branch's unrelated commits into the PR. The
+      # uncommitted Daemon edits carry over as long as Daemon/ is the same on both; if not, the
+      # checkout fails and the run stops rather than opening a wrong PR.
       original_branch=$(cd ../../Daemon && git rev-parse --abbrev-ref HEAD)
-      (cd ../../Daemon && git checkout -q -b "${branch}" \
+      (cd ../../Daemon && git fetch -q origin main && git checkout -q -b "${branch}" origin/main \
         && git add Gemfile Gemfile.lock Dockerfile \
         && git commit -q -m "Auto-patch Ruby gem CVEs in ${name} ($(date +%Y-%m-%d))
 
