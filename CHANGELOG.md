@@ -6,6 +6,26 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed: issue #6 real root cause (2026-12-16)
+
+- **The transform was started twice by the daemon's own HTTP client, not by a browser.** `cdeb2`
+  called `yarrrml-rdfizer` with a plain `RestClient.get`: Net::HTTP's default 60 s read timeout,
+  plus its silent one-time retry of idempotent requests, re-sent the GET on any dataset taking over
+  60 s. The second run read the source CSV that the first had already overwritten with a 200-row
+  chunk, deleted the first run's chunk files (the `ENOENT`), and returned 200. So only about 200 rows
+  reached Virtuoso, with no error shown. The 2026-11-26 run lock could not catch this, because both
+  requests came from inside one run. Reproduced against `yrml:2026-12-03`, with the reporter's exact
+  log pattern (6,000 rows in, triples for 400 out).
+- **`cdeb2`** (`transform-cdev2.rb`): calls to `yarrrml-rdfizer` never retry and wait up to 6 h;
+  the `caresm` call also waits up to 6 h. If the CARE transform fails, Virtuoso is no longer cleared
+  and reloaded, so the last good data stays.
+- **`yrml`** (`t.rb`): a second run on the same source CSV is refused with 409. The source CSV is now
+  restored even when a run fails; before, a failed run left a user's custom CSV as a 200-row chunk
+  and the next run overwrote the backup. Log lines now appear in order (`$stdout.sync`).
+- The reporter's follow-up, that they triggered the run only once with `curl`, is what disproved
+  the browser double-fire explanation. **Mark Wilkinson** relayed it and asked for a fresh look
+  rather than accepting the earlier closure.
+
 ### Security (2026-12-03 rebuild/rescan)
 
 - **All seven images rebuilt, rescanned and re-pinned (`fairdatasystems/*:2026-12-03`).** Register

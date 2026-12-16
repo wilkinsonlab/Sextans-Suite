@@ -6,6 +6,7 @@ require './http_utils'
 require 'open3'
 require 'cgi'
 require 'fileutils'
+require 'net/http'
 
 # This service is only ever called from other containers on the same internal
 # compose network (by hostname, e.g. "cde-box-daemon:4567") or via its
@@ -60,6 +61,36 @@ use RefuseMultipart
 
 include HTTPUtils
 
+# Calls to the other pipeline containers (yarrrml-rdfizer, caresm) can run for
+# many minutes on real data. Two defaults of the plain `RestClient.get` broke
+# this (issue #6, second report, 2026-12-04):
+#   1. rest-client sets no read timeout of its own, so Net::HTTP's default of
+#      60 s applies, and
+#   2. Net::HTTP silently RE-SENDS an idempotent request (GET) once when that
+#      timeout fires (Net::HTTP#max_retries, default 1).
+# So any transform taking over 60 s was started a second time, by this
+# daemon's one call, with nothing in the log. The second run read the source
+# CSV that the first run had already overwritten with a 200-row chunk, wiped
+# the first run's chunk files (the ENOENT), and returned 200, so only ~200 rows
+# ever reached Virtuoso. Reproduced locally: one RestClient.get on a 75 s
+# request reached the server twice, 60 s apart. RUN_LOCK below cannot see this,
+# because both requests come from inside a single run.
+#
+# long_internal_get never retries and allows a long, but finite, wait: a hung
+# container should fail the run eventually rather than hold RUN_LOCK forever.
+LONG_CALL_TIMEOUT = 6 * 60 * 60 # seconds
+
+def long_internal_get(url)
+  uri = URI(url)
+  http = Net::HTTP.new(uri.host, uri.port)
+  http.max_retries = 0
+  http.read_timeout = LONG_CALL_TIMEOUT
+  res = http.request(Net::HTTP::Get.new(uri.request_uri))
+  raise "GET #{url} returned #{res.code}: #{res.body.to_s[0, 500]}" unless res.is_a?(Net::HTTPSuccess)
+
+  res
+end
+
 # Single-run guard. The transformation is triggered by a human opening
 # http://localhost:<RDF_TRIGGER>/ in a browser (see Fix-install/README.md), and
 # a browser trivially fires GET / more than once -- a reload of a slow-looking
@@ -78,6 +109,11 @@ include HTTPUtils
 # releases the lock even if the pipeline raises, so a failed run never strands
 # the service (a crash takes the whole process down and docker restarts it with
 # a fresh lock).
+#
+# This guard alone did NOT fix issue #6: the duplicate run that actually hit the
+# reporter came from this daemon's own HTTP client re-sending its GET to
+# yarrrml-rdfizer after 60 s, inside one run. See long_internal_get; t.rb now
+# also refuses an overlapping run on the same source CSV.
 RUN_LOCK = Mutex.new
 
 get '/' do
@@ -88,7 +124,11 @@ get '/' do
     update
     caresm
     yarrrml_substitute
-    execute
+    unless execute
+      warn 'CARE transform FAILED -- not touching Virtuoso; the data already loaded there is kept.'
+      halt 500, 'The CARE transformation failed, so nothing was loaded and the existing data ' \
+                "was kept. See the docker log.\n"
+    end
     load_cde
     cleanup
     metadata_update
@@ -146,7 +186,7 @@ def smoke_test_passed?(staged_mapping)
   smoketest_mapping = '/data/_smoketest_yarrrml.yaml'
   substitute_baseuri(staged_mapping, smoketest_mapping)
   FileUtils.cp(SMOKETEST_FIXTURE_CSV, '/data/CARE.csv')
-  RestClient.get('http://yarrrml-rdfizer:4567/_smoketest')
+  long_internal_get('http://yarrrml-rdfizer:4567/_smoketest')
 
   output_file = '/data/_smoketest/triples/_smoketest.nq'
   passed = File.exist?(output_file) && smoke_test_output_valid?(File.read(output_file))
@@ -173,7 +213,10 @@ def caresm
   warn 'starting CareSM'
 
   warn 'calling the caresm interface'
-  _res = RestClient.post('http://caresm:8000/toolkit', '{}')
+  # POST is never silently retried, but the 60 s default read timeout would
+  # still abort the run on a large dataset -- see long_internal_get.
+  _res = RestClient::Request.execute(method: :post, url: 'http://caresm:8000/toolkit',
+                                     payload: '{}', read_timeout: LONG_CALL_TIMEOUT)
   sleep 3
   warn _res.inspect
   # end
@@ -216,19 +259,26 @@ def custom_type_names
   end
 end
 
+# Returns false if the CARE transform failed. load_cde clears every data graph
+# in Virtuoso before writing, so loading after a failed CARE transform would
+# replace the last good data with partial or empty output. A failed custom
+# type stays non-fatal, as before.
 def execute
   warn 'executing transform'
   purge_nt
-  trigger_type('CARE') if File.exist?('/data/CARE.csv')
+  care_ok = File.exist?('/data/CARE.csv') ? trigger_type('CARE') : true
   custom_type_names.each { |name| trigger_type("custom-#{name}") }
   warn 'done transform'
+  care_ok
 end
 
 def trigger_type(type)
   warn "triggering yarrrml-rdfizer for type '#{type}'"
-  RestClient.get("http://yarrrml-rdfizer:4567/#{type}")
+  long_internal_get("http://yarrrml-rdfizer:4567/#{type}")
+  true
 rescue StandardError => e
   warn "transform for type '#{type}' failed: #{e}"
+  false
 end
 
 def load_cde
