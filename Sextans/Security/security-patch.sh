@@ -1,3 +1,4 @@
+#!/bin/bash
 # Stop on the first failed step, so a patch that did not apply can never be
 # committed, pushed and scanned as if it had.
 set -e
