@@ -20,14 +20,15 @@ repository:
     username: "dba"
     password: "{VIRTUOSO_PASS}"
 
-# Enable MongoDB authentication -- see the `mongo-auth` Spring profile in FDP's own
-# application.yml (fairdatasystems/fdpserv2) for why this needs its own profile rather
-# than plain properties. The mongo service's own root credentials (set via
-# MONGO_INITDB_ROOT_USERNAME/PASSWORD in the docker-compose file) must match this exactly.
+# FDP's application data (users, schemas, settings, access rights) lives in the
+# separate `store` Virtuoso, used over SQL. Its dba password is set by the store
+# service's DBA_PASSWORD in the docker-compose file and must match this exactly.
+# Do not add a charset to the URL: the Virtuoso JDBC driver then mangles the
+# stored documents.
 spring:
   profiles:
-    active: production,mongo-auth
-  mongodb:
-    username: fdpadmin
-    password: "{MONGO_PASS}"
-    authentication-database: admin
+    active: production
+  datasource:
+    url: jdbc:virtuoso://store:1111
+    username: "dba"
+    password: "{STORE_PASS}"

@@ -1,7 +1,7 @@
 services:
 
   fdp:
-    image: {FDP2}
+    image: {FDP3}
     restart: always
     hostname: fdp
     security_opt:
@@ -13,7 +13,7 @@ services:
     volumes:
       - ./fdp/application-{PREFIX}.yml:/fdp/application.yml:ro
     depends_on:
-      - mongo
+      - store
       - virtuoso
     networks:
       - {PREFIX}-frontend
@@ -88,31 +88,36 @@ services:
       - {PREFIX}-backend
 
 
-  # Mongo for FDP server
-  mongo:
-    image: {MDB}
-    hostname: mongo
+  # FDP's application data (users, schemas, resource definitions, settings,
+  # access rights). Same Virtuoso image as `virtuoso`, but a separate database
+  # used only over SQL (JDBC, store:1111) -- it holds no RDF. Kept apart from
+  # the metadata store so the two never share credentials or a SPARQL
+  # endpoint, and each can be backed up or restored on its own.
+  store:
+    image: {VIRTUOSO}
     restart: always
+    hostname: store
     security_opt:
       - "no-new-privileges:true"
     cap_drop:
       - ALL
     cap_add:
-      # mongod's entrypoint chowns /data/db and drops from root to the
-      # mongodb user via gosu at startup -- these are required for that.
+      # Same entrypoint as `virtuoso` above, so the same capabilities.
       - CHOWN
-      - SETUID
-      - SETGID
       - DAC_OVERRIDE
       - FOWNER
+      - SETUID
+      - SETGID
     environment:
-      - "MONGO_INITDB_ROOT_USERNAME=fdpadmin"
-      - "MONGO_INITDB_ROOT_PASSWORD=${Mongo_Pass}"
+      - "DBA_PASSWORD=${STORE_PASS}"
     mem_limit: 1g
     cpus: 1
+    # No host port: only fdp talks to it, over the backend network.
     volumes:
-      - {PREFIX}-mongo-data:/data/db
-      - {PREFIX}-mongo-init:/docker-entrypoint-initdb.d/
+      - {PREFIX}-store:/opt/virtuoso-opensource/database
+      # As for `virtuoso`: a no-op against the existing database, which the
+      # install's config step created (with this lockdown applied).
+      - ./virtuoso-initdb:/opt/virtuoso-opensource/initdb.d:ro
     networks:
       - {PREFIX}-backend
 
@@ -120,19 +125,17 @@ services:
 volumes:
   {PREFIX}-virtuoso:
     external: true
-  {PREFIX}-mongo-data:
-    external: true
-  {PREFIX}-mongo-init:
+  {PREFIX}-store:
     external: true
 
 networks:
-  # backend is `internal: true`: virtuoso and mongo can neither reach the
+  # backend is `internal: true`: virtuoso and store can neither reach the
   # internet nor publish a host port, and need neither. fdp is on both
   # networks and keeps internet access through frontend (it needs it to ping
   # the index it is registered with). fdp_client, the only service with a
   # published port, is on frontend only, so it can only ever reach `fdp`, never
-  # virtuoso/mongo directly. Tested 2026-12-16: FDP pages and API served
-  # normally; virtuoso and mongo could not reach github.com, fdp could.
+  # virtuoso/store directly. Tested 2026-12-16: FDP pages and API served
+  # normally; store could not reach github.com, fdp could.
   {PREFIX}-backend:
     internal: true
   {PREFIX}-frontend:

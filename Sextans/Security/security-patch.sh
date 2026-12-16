@@ -216,6 +216,35 @@ trivy image --skip-db-update --skip-java-db-update --scanners vuln  --format jso
 echo "END"
 
 
+name="fdpserv3"
+outputfile=("./security_scan_output/scanresults_${name}_${timestamp}.json")
+echo ""
+echo ""
+echo "building ${name}"
+# fdpserv3 is FDP with MongoDB removed (markwilkinson/FAIRDataPoint, branch
+# feature/mongo-free): its application data lives in a second Virtuoso (the
+# `store` service), used over SQL. New installs use it; fdpserv2 and mdb above
+# are still built for sites that have not yet migrated their Mongo data. A new
+# name rather than a new fdpserv2 tag, because the two need different compose
+# files and cannot be swapped by editing an image digest.
+fdpserv3_clone_dir=$(mktemp -d)
+git clone --branch feature/mongo-free --depth 1 \
+  https://github.com/markwilkinson/FAIRDataPoint.git "${fdpserv3_clone_dir}"
+docker build --pull --no-cache --build-arg PROJECT_VERSION="${timestamp}" \
+  -t fairdatasystems/${name}:${timestamp} "${fdpserv3_clone_dir}"
+rm -rf "${fdpserv3_clone_dir}"
+boot_check "${name}"
+ca_check "${name}"
+echo "push"
+docker push fairdatasystems/${name}:${timestamp}
+echo "pushed"
+FDP3=$(pinned_ref "${name}")
+# run a scan to determine success
+echo "trivy"
+trivy image --skip-db-update --skip-java-db-update --scanners vuln  --format json --timeout 1800s fairdatasystems/${name}:${timestamp}  > ${outputfile}
+echo "END"
+
+
 # fairdata/fairdatapoint-client:1.16.3
 image="fairdata/fairdatapoint-client:1.17.1"
 name="fdpclient"
@@ -428,6 +457,7 @@ cp config-docker-compose-template-template.yml config-docker-compose-template-tm
 cp bootstrap-sight-docker-compose-template-template.yml bootstrap-sight-docker-compose-template-tmp.yml
 cp bootstrap-fix-docker-compose-template-template.yml bootstrap-fix-docker-compose-template-tmp.yml
 sed -i'' -e "s!{FDP2}!${FDP2}!" "sight-docker-compose-template-tmp.yml"
+sed -i'' -e "s!{FDP3}!${FDP3}!" "sight-docker-compose-template-tmp.yml"
 sed -i'' -e "s!{FDPC}!${FDPC}!" "sight-docker-compose-template-tmp.yml"
 sed -i'' -e "s!{VIRTUOSO}!${VIRTUOSO}!" "sight-docker-compose-template-tmp.yml"
 sed -i'' -e "s!{MDB}!${MDB}!" "sight-docker-compose-template-tmp.yml"
@@ -444,7 +474,9 @@ sed -i'' -e "s!{CDEB2}!${CDEB2}!" "fix-docker-compose-template-tmp.yml"
 sed -i'' -e "s!{CARE2}!${CARE2}!" "fix-docker-compose-template-tmp.yml"
 
 sed -i'' -e "s!{FDP2}!${FDP2}!" "config-docker-compose-template-tmp.yml"
+sed -i'' -e "s!{FDP3}!${FDP3}!" "config-docker-compose-template-tmp.yml"
 sed -i'' -e "s!{FDPC}!${FDPC}!" "config-docker-compose-template-tmp.yml"
+sed -i'' -e "s!{VIRTUOSO}!${VIRTUOSO}!" "config-docker-compose-template-tmp.yml"
 sed -i'' -e "s!{MDB}!${MDB}!" "config-docker-compose-template-tmp.yml"
 
 sed -i'' -e "s!{VIRTUOSO}!${VIRTUOSO}!" "bootstrap-sight-docker-compose-template-tmp.yml"
@@ -455,6 +487,22 @@ mv sight-docker-compose-template-tmp.yml ../Sight-install/docker-compose-templat
 mv config-docker-compose-template-tmp.yml ../Sight-install/config/docker-compose-template.yml
 mv bootstrap-sight-docker-compose-template-tmp.yml ../Sight-install/bootstrap_sight/docker-compose-template.yml
 mv bootstrap-fix-docker-compose-template-tmp.yml ../Fix-install/bootstrap_fix/docker-compose-template.yml
+
+# Every image this run pinned, in one place. The install templates no longer
+# name fdpserv2 or mdb, but sites still running Mongo update by editing these
+# digests into their own compose files, so they need somewhere to read them.
+cat > image-pins.txt <<EOF
+# Image pins from security-patch.sh, ${timestamp}. Copy the line for each image
+# your docker-compose file uses into its "image:" field.
+fdpserv3 (FDP, no MongoDB):           ${FDP3}
+fdpserv2 (FDP with MongoDB):          ${FDP2}
+mdb (MongoDB, for fdpserv2 only):     ${MDB}
+fdpclient:                            ${FDPC}
+virtuoso (metadata and FDP store):    ${VIRTUOSO}
+cdeb2:                                ${CDEB2}
+care2:                                ${CARE2}
+yrml:                                 ${YRDF}
+EOF
 
 # Open any queued auto-patch PRs (see the cdeb2 block above).
 while IFS='|' read -r repo_path branch title; do

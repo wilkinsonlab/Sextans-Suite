@@ -6,6 +6,29 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed: Sextans Sight installs without MongoDB (2026-12-16, branch `feature/mongo-free`, not yet released)
+
+- **New installs run `fdpserv3`, an FDP with MongoDB removed.** Its users, settings, schemas and
+  access rights live in a second Virtuoso, the `store` service. It runs the same pinned image as
+  `virtuoso`, holds no RDF, and the FDP uses it over SQL only. It is on the internal back-end
+  network only, publishes no port, and has its own generated `dba` password (`STORE_PASS` in
+  `.env`). The `mongo` service, its two volumes and `Mongo_Pass` are gone; the store has one
+  volume, `{PREFIX}-store`. One fewer image to scan: `mdb` was 76 of the 119 rows in the
+  vulnerability register.
+- `security-patch.sh` builds `fdpserv3` from `markwilkinson/FAIRDataPoint` branch
+  `feature/mongo-free`. It still builds `fdpserv2` and `mdb` for sites that have not yet moved
+  their Mongo data. It also writes `Security/image-pins.txt`, listing every pinned image, because
+  the install templates no longer name those two.
+- Held back until the Mongo-to-Virtuoso importer for existing sites is ready, so both are
+  released together.
+- Tested with throwaway installs of the full installer. The configuration step seeded the store
+  and ran the RDF migrations, production then started without re-running them, and users, a new
+  catalog and its access rights survived `docker compose down`/`up`. The store could not reach
+  the internet. That test found an FDP bug that emptied the store on every shutdown, fixed in
+  `fdpserv3` before release.
+- **Mark Wilkinson** decided to drop MongoDB for a separate Virtuoso. He chose the image name
+  `fdpserv3`, and decided to hold the release until existing sites can migrate.
+
 ### Changed: Fix and Sight back-end networks are internal (2026-12-16)
 
 - **The `{PREFIX}-backend` network is now `internal: true` in Fix, Sight and both bootstrap

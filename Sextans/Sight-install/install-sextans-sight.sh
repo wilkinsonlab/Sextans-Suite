@@ -153,9 +153,9 @@ fi
 # fixed shared value baked into the repo.
 JWT_SECRET=$(openssl rand -hex 64)
 
-# MongoDB root password -- generated fresh for this install, same reasoning as JWT_SECRET
-# above.
-MONGO_PASSWORD=$(openssl rand -hex 32)
+# dba password of the `store` Virtuoso (FDP's application data) -- generated fresh
+# for this install, same reasoning as JWT_SECRET above. Only the fdp container uses it.
+STORE_PASSWORD=$(openssl rand -hex 32)
 
 mkdir -p $HOME/tmp
 export TMPDIR=$HOME/tmp
@@ -169,11 +169,10 @@ export FDP_PREFIX=$P
 docker network rm bootstrap_sight_default 2>/dev/null || true
 docker ps -a | egrep -oh "${P}-Sextans.*" | xargs -r docker rm
 docker rm -f bootstrap_sight-virtuoso-1 config_fdp_1 config_fdp_client_1 2>/dev/null || true
-docker volume rm -f "${P}-virtuoso" "${P}-mongo-data" "${P}-mongo-init" 2>/dev/null || true
+docker volume rm -f "${P}-virtuoso" "${P}-store" 2>/dev/null || true
 
 docker volume create "${P}-virtuoso"
-docker volume create "${P}-mongo-data"
-docker volume create "${P}-mongo-init"
+docker volume create "${P}-store"
 
 
 echo ""
@@ -221,8 +220,8 @@ sed -i'' -e "s%{GUID}%$uri%" "./fdp/application-${P}.yml"
 echo "F"
 sed -i'' -e "s%{VIRTUOSO_PASS}%${VIRTUOSO_PASSWORD}%" "./fdp/application-${P}.yml"
 sed -i'' -e "s%{JWT_SECRET}%${JWT_SECRET}%" "./fdp/application-${P}.yml"
-sed -i'' -e "s%{MONGO_PASS}%${MONGO_PASSWORD}%" "docker-compose-${P}.yml"
-sed -i'' -e "s%{MONGO_PASS}%${MONGO_PASSWORD}%" "./fdp/application-${P}.yml"
+sed -i'' -e "s%{STORE_PASS}%${STORE_PASSWORD}%" "docker-compose-${P}.yml"
+sed -i'' -e "s%{STORE_PASS}%${STORE_PASSWORD}%" "./fdp/application-${P}.yml"
 # NOTE: this file is bind-mounted into the fdp container and read by that
 # container's own user (uid 100, not the host user), so it must stay
 # world-readable -- chmod 600 would make FDP startup fail with a
@@ -264,8 +263,8 @@ sed -i'' -e 's|{GUID}|'"${uri}"'|g' "./${P}-Sextans-Sight/.env"
 sed -i'' -e "s%{VIRTUOSO_PASS}%${VIRTUOSO_PASSWORD}%" "./${P}-Sextans-Sight/.env"
 sed -i'' -e "s%{VIRTUOSO_PASS}%${VIRTUOSO_PASSWORD}%" "./${P}-Sextans-Sight/fdp/application-${P}.yml"
 sed -i'' -e "s%{JWT_SECRET}%${JWT_SECRET}%" "./${P}-Sextans-Sight/fdp/application-${P}.yml"
-sed -i'' -e "s%{MONGO_PASS}%${MONGO_PASSWORD}%" "./${P}-Sextans-Sight/.env"
-sed -i'' -e "s%{MONGO_PASS}%${MONGO_PASSWORD}%" "./${P}-Sextans-Sight/fdp/application-${P}.yml"
+sed -i'' -e "s%{STORE_PASS}%${STORE_PASSWORD}%" "./${P}-Sextans-Sight/.env"
+sed -i'' -e "s%{STORE_PASS}%${STORE_PASSWORD}%" "./${P}-Sextans-Sight/fdp/application-${P}.yml"
 # NOTE: bind-mounted into the fdp container and read by that container's own
 # user (uid 100, not the host user) -- must stay world-readable, see note above.
 chmod 644 "./${P}-Sextans-Sight/fdp/application-${P}.yml"
@@ -300,7 +299,7 @@ echo -e "${GREEN}To start your full Sextans Sight server, cd to that folder or m
 echo -e "$DOCKER_COMPOSE -f docker-compose-${P}.yml up -d ${NC}"
 echo ""
 echo -e "${GREEN}Security note:${NC} the Virtuoso dba password, the FDP server's JWT signing secret,"
-echo -e "and a freshly generated MongoDB root password have already been set for this install --"
+echo -e "and a freshly generated password for the FDP's data store have already been set for this install --"
 echo -e "all are stored in ./${P}-Sextans-Sight/fdp/application-${P}.yml (mode 644, world-readable"
 echo -e "on purpose -- the fdp container reads it as its own uid, not yours) and"
 echo -e "./${P}-Sextans-Sight/.env (mode 600). There is nothing further you need to change there"

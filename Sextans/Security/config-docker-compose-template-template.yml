@@ -2,7 +2,7 @@
 services:
   # FAIR Data Point server
   fdp:
-    image: {FDP2}
+    image: {FDP3}
     hostname: fdp
     restart: always
     security_opt:
@@ -14,7 +14,7 @@ services:
     volumes:
       - ./fdp/application-{PREFIX}.yml:/fdp/application.yml:ro
     depends_on:
-      - mongo
+      - store
     networks:
       - default
       - bootstrap_sight_virtuoso_net
@@ -51,35 +51,33 @@ services:
       - default
       - bootstrap_sight_virtuoso_net
 
-  # FAIR Data Point client
-
-  # Mongo for FDP server
-  mongo:
-    image: {MDB}
+  # FDP's application data store (Virtuoso over SQL, no RDF). This step is
+  # what creates its database, so this is where the lockdown script runs.
+  store:
+    image: {VIRTUOSO}
+    hostname: store
     restart: always
     security_opt:
       - "no-new-privileges:true"
     cap_drop:
       - ALL
     cap_add:
-      # mongod's entrypoint chowns /data/db and drops from root to the
-      # mongodb user via gosu at startup -- these are required for that.
+      # Virtuoso's entrypoint copies/chowns config files and drops from root to
+      # its own `virtuoso` user at startup.
       - CHOWN
-      - SETUID
-      - SETGID
       - DAC_OVERRIDE
       - FOWNER
+      - SETUID
+      - SETGID
     environment:
-      - "MONGO_INITDB_ROOT_USERNAME=fdpadmin"
-      - "MONGO_INITDB_ROOT_PASSWORD={MONGO_PASS}"
+      - "DBA_PASSWORD={STORE_PASS}"
     mem_limit: 1g
     cpus: 1
     volumes:
-      - {PREFIX}-mongo-data:/data/db
-      - {PREFIX}-mongo-init:/docker-entrypoint-initdb.d/
+      - {PREFIX}-store:/opt/virtuoso-opensource/database
+      - ../bootstrap_sight/virtuoso-initdb:/opt/virtuoso-opensource/initdb.d:ro
     networks:
       - default
-      - bootstrap_sight_virtuoso_net
 
 
 # Define networks here
@@ -88,7 +86,5 @@ networks:
     external: true
 
 volumes:
-  {PREFIX}-mongo-data:
-    external: true
-  {PREFIX}-mongo-init:
+  {PREFIX}-store:
     external: true
