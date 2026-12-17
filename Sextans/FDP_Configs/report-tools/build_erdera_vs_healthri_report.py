@@ -37,7 +37,7 @@ PFX = {
     "dcat": "http://www.w3.org/ns/dcat#", "dct": "http://purl.org/dc/terms/", "foaf": "http://xmlns.com/foaf/0.1/",
     "vcard": "http://www.w3.org/2006/vcard/ns#", "xsd": "http://www.w3.org/2001/XMLSchema#",
     "ejp": "https://w3id.org/ejp-rd/vocabulary#", "healthdcatap": "http://healthdataportal.eu/ns/health#",
-    "dcatap": "http://data.europa.eu/r5r/", "adms": "http://www.w3.org/ns/adms#", "dpv": "https://w3id.org/dpv#",
+    "dcatap": "http://data.europa.eu/r5r/", "adms": "http://www.w3.org/ns/adms#", "dpv": "https://w3id.org/dpv#", "pd": "https://w3id.org/dpv/pd#",
     "odrl": "http://www.w3.org/ns/odrl/2/", "prov": "http://www.w3.org/ns/prov#", "dqv": "http://www.w3.org/ns/dqv#",
     "spdx": "http://spdx.org/rdf/terms#", "edam": "http://edamontology.org/",
     "hri": "https://w3id.org/health-ri/metadata-vocabulary#", "schema": "https://schema.org/",

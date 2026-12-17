@@ -9,6 +9,7 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 @prefix dct: <http://purl.org/dc/terms/> .
 @prefix dpv: <https://w3id.org/dpv#> .
+@prefix pd: <https://w3id.org/dpv/pd#> .
 @prefix healthdcatap: <http://healthdataportal.eu/ns/health#> .
 
 # The Patient Registry schema extends the (ERDERA) Dataset schema, so Patient Registry records
@@ -43,8 +44,10 @@
   ] ,
   [
     sh:path dpv:hasPersonalData ;
-    sh:hasValue dpv:HealthData ;
-    sh:message "A Patient Registry must have Personal Data https://w3id.org/dpv#HealthData" ;
+    # pd:Health ("Information about health"), from DPV's personal-data extension, as HealthDCAT-AP
+    # uses. It was dpv:HealthData, which DPV does not define. (2026-12-17)
+    sh:hasValue pd:Health ;
+    sh:message "A Patient Registry must have Personal Data https://w3id.org/dpv/pd#Health" ;
   ] .
   
 :AnnotationShape a sh:NodeShape ;

@@ -101,11 +101,11 @@
     # ] , 
     [
         sh:name "Personal Data" ;
-        sh:description "For personal health data use https://w3id.org/dpv#HealthData (case matters); leave empty if the dataset holds no personal data. Biobanks and Patient Registries must include https://w3id.org/dpv#HealthData." ;
+        sh:description "For personal health data use https://w3id.org/dpv/pd#Health (case matters); leave empty if the dataset holds no personal data. Biobanks and Patient Registries must include https://w3id.org/dpv/pd#Health." ;
         sh:path dpv:hasPersonalData ;
         sh:nodeKind sh:IRI ;
         sh:severity sh:Violation ;
-        sh:message "dpv:hasPersonalData must be an IRI (e.g. https://w3id.org/dpv#HealthData)" ;
+        sh:message "dpv:hasPersonalData must be an IRI (e.g. https://w3id.org/dpv/pd#Health)" ;
         dash:editor dash:URIEditor ;
         dash:viewer dash:LabelViewer ;
     ] , [

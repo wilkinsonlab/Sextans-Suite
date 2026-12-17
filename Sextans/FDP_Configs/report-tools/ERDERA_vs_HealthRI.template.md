@@ -45,7 +45,7 @@ If the publisher and contact point are the same for most records of one FDP, as 
 3. **Health Category is from HealthDCAT-AP, not Health-RI.** ERDERA offers `healthdcatap:healthCategory` (the 17 EHDS Art. 51 categories) because HealthDCAT-AP requires it; Health-RI v2.1.0 does not have it yet.
 4. **One value vs. one per language.** For titles and descriptions, ERDERA allows one value; Health-RI allows one per language. A single-language record satisfies both.
 
-Resolved on {{DATE}}: the schema now uses only properties that exist in their vocabularies. The Catalog homepage is `foaf:homepage` (it was `foaf:homePage`, which FOAF does not define), the publishing organisation's web address is `foaf:homepage` (it was `dcat:landingPage`, which DCAT defines for catalogued resources, not organisations), the contact point is a `vcard:Kind` (it was `vcard:Agent`, which vCard defines as a relationship type), and its web address is `vcard:hasURL` (it was the legacy `vcard:url`), all as in Health-RI. A Data Service must also have a type (`dct:type`), because the Virtual Platform lists only Data Services that have one. The Virtual Platform's queries can accept the old names while existing FDPs are updated.
+Resolved on {{DATE}}: the schema now uses only terms (properties, classes and values) that exist in their vocabularies. The Catalog homepage is `foaf:homepage` (it was `foaf:homePage`, which FOAF does not define), the publishing organisation's web address is `foaf:homepage` (it was `dcat:landingPage`, which DCAT defines for catalogued resources, not organisations), the contact point is a `vcard:Kind` (it was `vcard:Agent`, which vCard defines as a relationship type), and its web address is `vcard:hasURL` (it was the legacy `vcard:url`), all as in Health-RI. Biobanks and Patient Registries must have personal data `pd:Health` (`https://w3id.org/dpv/pd#Health`, from DPV's personal-data extension); it was `dpv:HealthData`, which DPV does not define. A Data Service must also have a type (`dct:type`), because the Virtual Platform lists only Data Services that have one. The Virtual Platform's queries can accept the old names while existing FDPs are updated.
 
 ## 5. Property-by-property comparison
 
@@ -54,13 +54,20 @@ How to read the tables:
 - **ERDERA** and **Health-RI**: how many values each requires (`1..1` exactly one, `0..1` optional, `1..*` at least one, `—` not used).
 - **Status**: **Aligned**, a record can satisfy both as it stands; **Health-RI requires**, see §3; **Difference**, ERDERA allows more values than Health-RI (§1); **ERDERA only**, an ERDERA extension, valid under Health-RI.
 - Properties that only Health-RI has, and that are optional there, are listed below each table: ERDERA forms do not offer them, and nothing needs to be done about them.
-- Prefixes: `dcat:`, `dct:` (Dublin Core terms), `foaf:`, `vcard:` as usual; `ejp:` = `https://w3id.org/ejp-rd/vocabulary#`; `healthdcatap:` = `http://healthdataportal.eu/ns/health#`; `dcatap:` = `http://data.europa.eu/r5r/`; `hri:` = `https://w3id.org/health-ri/metadata-vocabulary#`; `hc:` = the EHDS health categories (`https://hdeu-dcat.data.health.europa.eu/resource/authority/healthcategories/`).
+- Prefixes: `dcat:`, `dct:` (Dublin Core terms), `foaf:`, `vcard:` as usual; `ejp:` = `https://w3id.org/ejp-rd/vocabulary#`; `healthdcatap:` = `http://healthdataportal.eu/ns/health#`; `dcatap:` = `http://data.europa.eu/r5r/`; `hri:` = `https://w3id.org/health-ri/metadata-vocabulary#`; `dpv:` = `https://w3id.org/dpv#`; `pd:` = `https://w3id.org/dpv/pd#` (DPV personal data); `hc:` = the EHDS health categories (`https://hdeu-dcat.data.health.europa.eu/resource/authority/healthcategories/`).
 
 {{PROPERTY_TABLES}}
 
 ## 6. FDPs set up before December 2026
 
-Existing ERDERA FDPs use older versions of these shapes. Among other things, their health category and health theme use the wrong namespace, so HealthDCAT-AP consumers do not recognise them; their Catalogs use `foaf:homePage` (not a FOAF term), their publishers' web addresses use `dcat:landingPage`, and their contact points are typed `vcard:Agent` and use `vcard:url`. Nothing changes in a stored record when a schema changes: the FDP checks a record only when it is saved. Existing FDPs will be brought up to date site by site, by replacing their schemas and then updating each record. The earlier version of this report, which estimated that migration work, is in the repository history (commit `20c2d06`).
+Existing ERDERA FDPs use older versions of these shapes. Among other things:
+
+- their health category and health theme use the wrong namespace, so HealthDCAT-AP consumers do not recognise them;
+- their Catalogs use `foaf:homePage` (not a FOAF term), and their publishers' web addresses use `dcat:landingPage`;
+- their contact points are typed `vcard:Agent` and use `vcard:url`;
+- their Biobanks and Patient Registries use `dpv:HealthData`.
+
+Nothing changes in a stored record when a schema changes: the FDP checks a record only when it is saved. Existing FDPs will be brought up to date site by site, by replacing their schemas and then updating each record. The earlier version of this report, which estimated that migration work, is in the repository history (commit `20c2d06`).
 
 ## 7. Limits of this comparison
 
