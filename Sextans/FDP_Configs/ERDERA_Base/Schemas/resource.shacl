@@ -206,8 +206,10 @@
     dash:editor dash:URIEditor ;
     dash:viewer dash:LabelViewer ;
   ] ,  [
-    sh:path dcat:landingPage ;
-    sh:name "Landing Page" ;
+    # The organisation's web address: foaf:homepage, as in Health-RI. It was dcat:landingPage,
+    # which DCAT defines for catalogued resources, not for organisations. (2026-12-17)
+    sh:path foaf:homepage ;
+    sh:name "Homepage" ;
     sh:nodeKind sh:IRI ;
     sh:maxCount 1 ;
     sh:minCount 1 ;

@@ -281,12 +281,11 @@ Distribution,foaf:page,—,0..*,Health-RI only (optional),
 Distribution,healthdcatap:retentionPeriod,—,0..1,Health-RI only (optional),
 Distribution,odrl:hasPolicy,0..1,—,ERDERA only,
 Distribution,spdx:checksum,—,0..1,Health-RI only (optional),
-Publisher / creator,dcat:landingPage,1..1,—,ERDERA only,The organisation's web address. Health-RI uses foaf:homepage for the same thing. Open point (§4).
 Publisher / creator,dct:description,1..1,—,ERDERA only,Health-RI's agent has no description.
 Publisher / creator,dct:identifier,—,1..*,Health-RI requires,e.g. a ROR ID for an organisation.
 Publisher / creator,dct:spatial,—,0..*,Health-RI only (optional),
 Publisher / creator,dct:type,—,0..1,Health-RI only (optional),
-Publisher / creator,foaf:homepage,—,1..1,Health-RI requires,ERDERA records this as dcat:landingPage (§4).
+Publisher / creator,foaf:homepage,1..1,1..1,Aligned,The organisation's web address. Was dcat:landingPage until 2026-12-17.
 Publisher / creator,foaf:logo,0..1,—,ERDERA only,
 Publisher / creator,foaf:mbox,—,1..1,Health-RI requires,"An email address, as a mailto: IRI."
 Publisher / creator,foaf:name,1..1,1..*,Aligned,

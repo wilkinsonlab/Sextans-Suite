@@ -132,10 +132,10 @@
 <h2>1. Bottom line</h2>
 <ul>
 <li><strong>The two schemas do not conflict.</strong> For every record type, a record can satisfy ERDERA and Health-RI at the same time: no cardinality, value type or value list of one rules out what the other requires.</li>
-<li><strong>An ERDERA record is not yet a complete Health-RI record.</strong> Health-RI requires 12 pieces of information that ERDERA's forms do not ask for, or leave optional (§3). Most are emails and identifiers for publishers and contact points.</li>
+<li><strong>An ERDERA record is not yet a complete Health-RI record.</strong> Health-RI requires 11 pieces of information that ERDERA's forms do not ask for, or leave optional (§3). Four are for Datasets (among them the applicable legislation and a creator), four are for Data Services (mostly endpoint details), and three are emails and an identifier for publishers and contact points.</li>
 <li><strong>Everything ERDERA adds stays valid under Health-RI.</strong> Health-RI's shapes are open, so ERDERA's extra properties, including the Virtual Platform flag (<code>ejp:vpConnection</code>), do not make a record invalid.</li>
 <li><strong>One deliberate difference:</strong> ERDERA allows several access URLs (and download URLs) on a Distribution, as a fail-over; Health-RI allows one. A Distribution that uses more than one fails Health-RI.</li>
-<li><strong>A few points need a decision</strong> (§4), such as the publisher's web-address property and the values used for access rights.</li>
+<li><strong>A few points remain open</strong> (§4), chiefly the values used for access rights.</li>
 </ul>
 <h2>2. How the record types correspond</h2>
 <div class="table-wrap"><table>
@@ -267,13 +267,6 @@
 </tr>
 <tr>
 <td>Publisher / creator</td>
-<td><code>foaf:homepage</code></td>
-<td>—</td>
-<td>1..1</td>
-<td>ERDERA records this as dcat:landingPage (§4).</td>
-</tr>
-<tr>
-<td>Publisher / creator</td>
 <td><code>foaf:mbox</code></td>
 <td>—</td>
 <td>1..1</td>
@@ -291,13 +284,12 @@
 <p>If the publisher and contact point are the same for most records of one FDP, as seems likely, these details could be collected once per FDP rather than for every record.</p>
 <h2>4. Points to note, and open decisions</h2>
 <ol>
-<li><strong>Publisher web address: different property.</strong> ERDERA records the publishing organisation's web address as <code>dcat:landingPage</code>; Health-RI requires <code>foaf:homepage</code> for the same thing. The Virtual Platform reads only the publisher's logo, so switching is safe for the VP. <em>Open: switch ERDERA to <code>foaf:homepage</code>.</em></li>
 <li><strong>Access rights (Dataset): different kind of value.</strong> Health-RI requires one of three EU access-right terms: PUBLIC, RESTRICTED or NON_PUBLIC. ERDERA's form asks for an access-rights <em>document</em> and suggests the EJP licence URL, which Health-RI rejects. <em>Open: whether to restrict ERDERA's field to the same three terms.</em></li>
 <li><strong>Dates need a timezone.</strong> Health-RI requires <code>dct:issued</code> and <code>dct:modified</code> to be full timestamps with a timezone (e.g. <code>2026-12-17T10:00:00Z</code>). ERDERA's shapes accept a timestamp without one. What the FDP's date picker actually stores has not been checked.</li>
 <li><strong>Health Category is from HealthDCAT-AP, not Health-RI.</strong> ERDERA offers <code>healthdcatap:healthCategory</code> (the 17 EHDS Art. 51 categories) because HealthDCAT-AP requires it; Health-RI v2.1.0 does not have it yet.</li>
 <li><strong>One value vs. one per language.</strong> For titles and descriptions, ERDERA allows one value; Health-RI allows one per language. A single-language record satisfies both.</li>
 </ol>
-<p>Resolved on 2026-12-17: the schema now uses only properties that exist in their vocabularies. The Catalog homepage is <code>foaf:homepage</code> (it was <code>foaf:homePage</code>, which FOAF does not define), and the contact point's web address is <code>vcard:hasURL</code> (it was the legacy <code>vcard:url</code>), as in Health-RI. A Data Service must also have a type (<code>dct:type</code>), because the Virtual Platform lists only Data Services that have one. The Virtual Platform's queries can accept the old names while existing FDPs are updated.</p>
+<p>Resolved on 2026-12-17: the schema now uses only properties that exist in their vocabularies. The Catalog homepage is <code>foaf:homepage</code> (it was <code>foaf:homePage</code>, which FOAF does not define), the publishing organisation's web address is <code>foaf:homepage</code> (it was <code>dcat:landingPage</code>, which DCAT defines for catalogued resources, not organisations), and the contact point's web address is <code>vcard:hasURL</code> (it was the legacy <code>vcard:url</code>), all as in Health-RI. A Data Service must also have a type (<code>dct:type</code>), because the Virtual Platform lists only Data Services that have one. The Virtual Platform's queries can accept the old names while existing FDPs are updated.</p>
 <h2>5. Property-by-property comparison</h2>
 <p>How to read the tables:</p>
 <ul>
@@ -1004,13 +996,6 @@
 <td>e.g. a ROR ID for an organisation.</td>
 </tr>
 <tr>
-<td><code>foaf:homepage</code></td>
-<td>—</td>
-<td>1..1</td>
-<td>Health-RI requires</td>
-<td>ERDERA records this as dcat:landingPage (§4).</td>
-</tr>
-<tr>
 <td><code>foaf:mbox</code></td>
 <td>—</td>
 <td>1..1</td>
@@ -1018,18 +1003,18 @@
 <td>An email address, as a mailto: IRI.</td>
 </tr>
 <tr>
+<td><code>foaf:homepage</code></td>
+<td>1..1</td>
+<td>1..1</td>
+<td>Aligned</td>
+<td>The organisation's web address. Was dcat:landingPage until 2026-12-17.</td>
+</tr>
+<tr>
 <td><code>foaf:name</code></td>
 <td>1..1</td>
 <td>1..*</td>
 <td>Aligned</td>
 <td></td>
-</tr>
-<tr>
-<td><code>dcat:landingPage</code></td>
-<td>1..1</td>
-<td>—</td>
-<td>ERDERA only</td>
-<td>The organisation's web address. Health-RI uses foaf:homepage for the same thing. Open point (§4).</td>
 </tr>
 <tr>
 <td><code>dct:description</code></td>
@@ -1081,7 +1066,7 @@
 <h3>5.8 Guideline</h3>
 <p>An ERDERA-only record type with no Health-RI equivalent. It has the ERDERA Resource properties (as in the Catalog table, apart from the Catalog homepage) and nothing else.</p>
 <h2>6. FDPs set up before December 2026</h2>
-<p>Existing ERDERA FDPs use older versions of these shapes. Among other things, their health category and health theme use the wrong namespace, so HealthDCAT-AP consumers do not recognise them; their Catalogs use <code>foaf:homePage</code> (not a FOAF term), and their contact points use <code>vcard:url</code>. Nothing changes in a stored record when a schema changes: the FDP checks a record only when it is saved. Existing FDPs will be brought up to date site by site, by replacing their schemas and then updating each record. The earlier version of this report, which estimated that migration work, is in the repository history (commit <code>20c2d06</code>).</p>
+<p>Existing ERDERA FDPs use older versions of these shapes. Among other things, their health category and health theme use the wrong namespace, so HealthDCAT-AP consumers do not recognise them; their Catalogs use <code>foaf:homePage</code> (not a FOAF term), their publishers' web addresses use <code>dcat:landingPage</code>, and their contact points use <code>vcard:url</code>. Nothing changes in a stored record when a schema changes: the FDP checks a record only when it is saved. Existing FDPs will be brought up to date site by site, by replacing their schemas and then updating each record. The earlier version of this report, which estimated that migration work, is in the repository history (commit <code>20c2d06</code>).</p>
 <h2>7. Limits of this comparison</h2>
 <ol>
 <li>It compares the rules in the two sets of shapes; it does not validate real records. Validating a few sample records against both would confirm it.</li>
@@ -1089,7 +1074,7 @@
 <li>Health-RI states that its bundles target the FDP reference implementation 1.16; compatibility with the FDP version ERDERA runs has not been checked.</li>
 </ol>
 <hr />
-<footer><p>Generated 2026-12-17 by <code>report-tools/build_erdera_vs_healthri_report.py</code> from <code>ERDERA_Base/Schemas/*.shacl</code> and Health-RI v2.1.0 (<code>HealthRI/</code>). Mark Wilkinson set the direction: Health-RI as the intermediate target on the way to HealthDCAT-AP. He decided that Biobank and Patient Registry extend Dataset and carry the health properties as mandatory, since not all ERDERA datasets are health data; that Distributions may keep more than one access URL as a fail-over; that a Distribution description is optional; that the Catalog links Biobanks and Patient Registries with <code>dcat:dataset</code>; that the schema uses only real property names (<code>foaf:homepage</code>, <code>vcard:hasURL</code>), with the Virtual Platform's queries tolerating old names during migration, and that a Data Service needs a type, after checking the Virtual Platform's queries; and that this report should describe the current schema rather than the migration of existing FDPs.</p></footer>
+<footer><p>Generated 2026-12-17 by <code>report-tools/build_erdera_vs_healthri_report.py</code> from <code>ERDERA_Base/Schemas/*.shacl</code> and Health-RI v2.1.0 (<code>HealthRI/</code>). Mark Wilkinson set the direction: Health-RI as the intermediate target on the way to HealthDCAT-AP. He decided that Biobank and Patient Registry extend Dataset and carry the health properties as mandatory, since not all ERDERA datasets are health data; that Distributions may keep more than one access URL as a fail-over; that a Distribution description is optional; that the Catalog links Biobanks and Patient Registries with <code>dcat:dataset</code>; that the schema uses only real property names (<code>foaf:homepage</code>, <code>vcard:hasURL</code>) and records a publisher's web address as <code>foaf:homepage</code>, with the Virtual Platform's queries tolerating old names during migration, and that a Data Service needs a type, after checking the Virtual Platform's queries; and that this report should describe the current schema rather than the migration of existing FDPs.</p></footer>
 </main>
 </body>
 </html>

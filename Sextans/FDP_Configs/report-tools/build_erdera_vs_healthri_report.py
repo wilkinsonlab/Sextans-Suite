@@ -158,9 +158,7 @@ NOTES = {
     ("Distribution", "dcat:accessURL"): "ERDERA allows several, as a fail-over (a deliberate choice); Health-RI "
                                         "allows one. A Distribution with two fails Health-RI.",
     ("Distribution", "dcat:downloadURL"): "As for dcat:accessURL: a Distribution with two fails Health-RI.",
-    ("Publisher / creator", "dcat:landingPage"): "The organisation's web address. Health-RI uses foaf:homepage for "
-                                                 "the same thing. Open point (§4).",
-    ("Publisher / creator", "foaf:homepage"): "ERDERA records this as dcat:landingPage (§4).",
+    ("Publisher / creator", "foaf:homepage"): "The organisation's web address. Was dcat:landingPage until " + DATE + ".",
     ("Publisher / creator", "foaf:mbox"): "An email address, as a mailto: IRI.",
     ("Publisher / creator", "dct:identifier"): "e.g. a ROR ID for an organisation.",
     ("Publisher / creator", "dct:description"): "Health-RI's agent has no description.",
