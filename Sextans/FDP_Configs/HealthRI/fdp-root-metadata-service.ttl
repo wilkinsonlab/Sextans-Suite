@@ -1,0 +1,86 @@
+@prefix :         <http://fairdatapoint.org/> .
+@prefix dash:     <http://datashapes.org/dash#> .
+@prefix dcat:     <http://www.w3.org/ns/dcat#> .
+@prefix dct:      <http://purl.org/dc/terms/> .
+@prefix fdp:      <https://w3id.org/fdp/fdp-o#> .
+@prefix foaf:     <http://xmlns.com/foaf/0.1/> .
+@prefix sh:       <http://www.w3.org/ns/shacl#> .
+
+# Shape for the FAIR Data Point's own record (the root, "/").
+#
+# NOT part of the Health-RI schema: written for Sextans (2026-12-17). The configuration script
+# loads it as the "Metadata Service" schema and removes that schema's parent (the stock FDP makes
+# Metadata Service extend Data Service, which extends Resource). Without this, the FDP types its
+# own root record as dcat:DataService and dcat:Resource, which confuses harvesters and the Virtual
+# Platform, and under Health-RI the root would also have to satisfy the Health-RI Data Service
+# shape. The root is now typed only fdp:FAIRDataPoint and fdp:MetadataService.
+# Same content as FDP_Configs/ERDERA_Base/Schemas/metadata-service.shacl: keep the two in step.
+#
+# The properties are the stock FDP Resource shape's, so the root keeps the same edit form.
+
+:MetadataServiceShape a sh:NodeShape ;
+  sh:targetClass fdp:MetadataService ;
+  sh:property [
+    sh:path dct:title ;
+    sh:nodeKind sh:Literal ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    dash:editor dash:TextFieldEditor ;
+    sh:order 1 ;
+  ], [
+    sh:path dct:description ;
+    sh:nodeKind sh:Literal ;
+    sh:maxCount 1 ;
+    dash:editor dash:TextAreaEditor ;
+    sh:order 2 ;
+  ], [
+    sh:path dct:publisher ;
+    sh:node :FDPPublisherShape ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    dash:editor dash:BlankNodeEditor ;
+    sh:order 3 ;
+  ], [
+    sh:path dcat:version ;
+    sh:name "version" ;
+    sh:nodeKind sh:Literal ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    dash:editor dash:TextFieldEditor ;
+    dash:viewer dash:LiteralViewer ;
+    sh:order 4 ;
+  ], [
+    sh:path dct:language ;
+    sh:nodeKind sh:IRI ;
+    sh:maxCount 1 ;
+    dash:editor dash:URIEditor ;
+    dash:viewer dash:LabelViewer ;
+    sh:defaultValue <http://id.loc.gov/vocabulary/iso639-1/en> ;
+    sh:order 5 ;
+  ], [
+    sh:path dct:license ;
+    sh:nodeKind sh:IRI ;
+    sh:maxCount 1 ;
+    dash:editor dash:URIEditor ;
+    dash:viewer dash:LabelViewer ;
+    sh:defaultValue <http://purl.org/NET/rdflicense/cc-zero1.0> ;
+    sh:order 6 ;
+  ], [
+    sh:path dct:rights ;
+    sh:nodeKind sh:IRI ;
+    sh:maxCount 1 ;
+    dash:editor dash:URIEditor ;
+    dash:viewer dash:LabelViewer ;
+    sh:order 7 ;
+  ] .
+
+# No sh:targetClass here, so this shape applies only to the root's publisher, not to every
+# foaf:Agent in the FDP.
+:FDPPublisherShape a sh:NodeShape ;
+  sh:property [
+    sh:path foaf:name ;
+    sh:nodeKind sh:Literal ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    dash:editor dash:TextFieldEditor ;
+  ] .
