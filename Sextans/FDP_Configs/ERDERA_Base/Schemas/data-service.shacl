@@ -37,6 +37,10 @@
     sh:name "Ontological Type of your service (use EDAM)" ;
     sh:path dct:type ;
     sh:nodeKind sh:IRI ;
+    # Mandatory: the Virtual Platform's Data Service query requires dct:type, so a service
+    # without one is never listed in the VP. (2026-12-17)
+    sh:minCount 1 ;
+    sh:message "A Data Service must have a type (an EDAM operation IRI); without it the Virtual Platform does not list the service" ;
     dash:editor dash:URIEditor ;
     dash:viewer dash:LabelViewer ;
   ] , [

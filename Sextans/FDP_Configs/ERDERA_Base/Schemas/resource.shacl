@@ -206,8 +206,10 @@
     dash:editor dash:URIEditor ;
     dash:viewer dash:LabelViewer ;
   ] ,  [
-    sh:path dcat:landingPage ;
-    sh:name "Landing Page" ;
+    # The organisation's web address: foaf:homepage, as in Health-RI. It was dcat:landingPage,
+    # which DCAT defines for catalogued resources, not for organisations. (2026-12-17)
+    sh:path foaf:homepage ;
+    sh:name "Homepage" ;
     sh:nodeKind sh:IRI ;
     sh:maxCount 1 ;
     sh:minCount 1 ;
@@ -215,10 +217,14 @@
     dash:viewer dash:LabelViewer ;
   ] .
 
-:AgentShape a sh:NodeShape ;  # New section
-  sh:targetClass vcard:Agent ;
+:AgentShape a sh:NodeShape ;  # the contact point
+  # vcard:Kind, the class DCAT gives as the range of dcat:contactPoint (as Health-RI uses).
+  # It was vcard:Agent, which vCard defines as a relationship type, not a contact card. (2026-12-17)
+  sh:targetClass vcard:Kind ;
   sh:property [
-    sh:path vcard:url;
+    # vcard:hasURL, the current vCard term (as Health-RI uses). vcard:url is its legacy synonym
+    # (owl:equivalentProperty), but SHACL and SPARQL do not apply that equivalence. (2026-12-17)
+    sh:path vcard:hasURL ;
     sh:name "URL" ;
     sh:nodeKind sh:IRI ;
     sh:minCount 1 ;
