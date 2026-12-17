@@ -289,7 +289,7 @@
 <li><strong>Health Category is from HealthDCAT-AP, not Health-RI.</strong> ERDERA offers <code>healthdcatap:healthCategory</code> (the 17 EHDS Art. 51 categories) because HealthDCAT-AP requires it; Health-RI v2.1.0 does not have it yet.</li>
 <li><strong>One value vs. one per language.</strong> For titles and descriptions, ERDERA allows one value; Health-RI allows one per language. A single-language record satisfies both.</li>
 </ol>
-<p>Resolved on 2026-12-17: the schema now uses only properties that exist in their vocabularies. The Catalog homepage is <code>foaf:homepage</code> (it was <code>foaf:homePage</code>, which FOAF does not define), the publishing organisation's web address is <code>foaf:homepage</code> (it was <code>dcat:landingPage</code>, which DCAT defines for catalogued resources, not organisations), and the contact point's web address is <code>vcard:hasURL</code> (it was the legacy <code>vcard:url</code>), all as in Health-RI. A Data Service must also have a type (<code>dct:type</code>), because the Virtual Platform lists only Data Services that have one. The Virtual Platform's queries can accept the old names while existing FDPs are updated.</p>
+<p>Resolved on 2026-12-17: the schema now uses only properties that exist in their vocabularies. The Catalog homepage is <code>foaf:homepage</code> (it was <code>foaf:homePage</code>, which FOAF does not define), the publishing organisation's web address is <code>foaf:homepage</code> (it was <code>dcat:landingPage</code>, which DCAT defines for catalogued resources, not organisations), the contact point is a <code>vcard:Kind</code> (it was <code>vcard:Agent</code>, which vCard defines as a relationship type), and its web address is <code>vcard:hasURL</code> (it was the legacy <code>vcard:url</code>), all as in Health-RI. A Data Service must also have a type (<code>dct:type</code>), because the Virtual Platform lists only Data Services that have one. The Virtual Platform's queries can accept the old names while existing FDPs are updated.</p>
 <h2>5. Property-by-property comparison</h2>
 <p>How to read the tables:</p>
 <ul>
@@ -1034,7 +1034,7 @@
 </table></div>
 <p>Optional in Health-RI, not offered by ERDERA (4): <code>dct:spatial</code>, <code>dct:type</code>, <code>healthdcatap:publishernote</code>, <code>healthdcatap:publishertype</code>.</p>
 <h3>5.7 Contact point</h3>
-<p>ERDERA: the contact shape (<code>vcard:Agent</code>). Health-RI: the vCard Kind shape.</p>
+<p>ERDERA: the contact shape (<code>vcard:Kind</code>; it was <code>vcard:Agent</code> until 2026-12-17). Health-RI: the vCard Kind shape.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -1066,7 +1066,7 @@
 <h3>5.8 Guideline</h3>
 <p>An ERDERA-only record type with no Health-RI equivalent. It has the ERDERA Resource properties (as in the Catalog table, apart from the Catalog homepage) and nothing else.</p>
 <h2>6. FDPs set up before December 2026</h2>
-<p>Existing ERDERA FDPs use older versions of these shapes. Among other things, their health category and health theme use the wrong namespace, so HealthDCAT-AP consumers do not recognise them; their Catalogs use <code>foaf:homePage</code> (not a FOAF term), their publishers' web addresses use <code>dcat:landingPage</code>, and their contact points use <code>vcard:url</code>. Nothing changes in a stored record when a schema changes: the FDP checks a record only when it is saved. Existing FDPs will be brought up to date site by site, by replacing their schemas and then updating each record. The earlier version of this report, which estimated that migration work, is in the repository history (commit <code>20c2d06</code>).</p>
+<p>Existing ERDERA FDPs use older versions of these shapes. Among other things, their health category and health theme use the wrong namespace, so HealthDCAT-AP consumers do not recognise them; their Catalogs use <code>foaf:homePage</code> (not a FOAF term), their publishers' web addresses use <code>dcat:landingPage</code>, and their contact points are typed <code>vcard:Agent</code> and use <code>vcard:url</code>. Nothing changes in a stored record when a schema changes: the FDP checks a record only when it is saved. Existing FDPs will be brought up to date site by site, by replacing their schemas and then updating each record. The earlier version of this report, which estimated that migration work, is in the repository history (commit <code>20c2d06</code>).</p>
 <h2>7. Limits of this comparison</h2>
 <ol>
 <li>It compares the rules in the two sets of shapes; it does not validate real records. Validating a few sample records against both would confirm it.</li>
@@ -1074,7 +1074,7 @@
 <li>Health-RI states that its bundles target the FDP reference implementation 1.16; compatibility with the FDP version ERDERA runs has not been checked.</li>
 </ol>
 <hr />
-<footer><p>Generated 2026-12-17 by <code>report-tools/build_erdera_vs_healthri_report.py</code> from <code>ERDERA_Base/Schemas/*.shacl</code> and Health-RI v2.1.0 (<code>HealthRI/</code>). Mark Wilkinson set the direction: Health-RI as the intermediate target on the way to HealthDCAT-AP. He decided that Biobank and Patient Registry extend Dataset and carry the health properties as mandatory, since not all ERDERA datasets are health data; that Distributions may keep more than one access URL as a fail-over; that a Distribution description is optional; that the Catalog links Biobanks and Patient Registries with <code>dcat:dataset</code>; that the schema uses only real property names (<code>foaf:homepage</code>, <code>vcard:hasURL</code>) and records a publisher's web address as <code>foaf:homepage</code>, with the Virtual Platform's queries tolerating old names during migration, and that a Data Service needs a type, after checking the Virtual Platform's queries; and that this report should describe the current schema rather than the migration of existing FDPs.</p></footer>
+<footer><p>Generated 2026-12-17 by <code>report-tools/build_erdera_vs_healthri_report.py</code> from <code>ERDERA_Base/Schemas/*.shacl</code> and Health-RI v2.1.0 (<code>HealthRI/</code>). Mark Wilkinson set the direction: Health-RI as the intermediate target on the way to HealthDCAT-AP. He decided that Biobank and Patient Registry extend Dataset and carry the health properties as mandatory, since not all ERDERA datasets are health data; that Distributions may keep more than one access URL as a fail-over; that a Distribution description is optional; that the Catalog links Biobanks and Patient Registries with <code>dcat:dataset</code>; that the schema uses only real property names (<code>foaf:homepage</code>, <code>vcard:hasURL</code>) records a publisher's web address as <code>foaf:homepage</code> and types the contact point as <code>vcard:Kind</code>, with the Virtual Platform's queries tolerating old names during migration, and that a Data Service needs a type, after checking the Virtual Platform's queries; and that this report should describe the current schema rather than the migration of existing FDPs.</p></footer>
 </main>
 </body>
 </html>

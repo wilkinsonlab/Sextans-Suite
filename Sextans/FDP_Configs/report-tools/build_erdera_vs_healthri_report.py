@@ -259,7 +259,7 @@ for typ, title, intro in [
     ("Publisher / creator", "Publisher / creator",
      "ERDERA: the organisation shape used for `dct:publisher`. Health-RI: the agent shape used for `dct:publisher` "
      "and `dct:creator`."),
-    ("Contact point", "Contact point", "ERDERA: the contact shape (`vcard:Agent`). Health-RI: the vCard Kind shape."),
+    ("Contact point", "Contact point", "ERDERA: the contact shape (`vcard:Kind`; it was `vcard:Agent` until " + DATE + "). Health-RI: the vCard Kind shape."),
 ]:
     n += 1
     if typ == "Biobank":
