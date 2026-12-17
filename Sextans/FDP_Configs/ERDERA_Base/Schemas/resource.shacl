@@ -218,7 +218,9 @@
 :AgentShape a sh:NodeShape ;  # New section
   sh:targetClass vcard:Agent ;
   sh:property [
-    sh:path vcard:url;
+    # vcard:hasURL, the current vCard term (as Health-RI uses). vcard:url is its legacy synonym
+    # (owl:equivalentProperty), but SHACL and SPARQL do not apply that equivalence. (2026-12-17)
+    sh:path vcard:hasURL ;
     sh:name "URL" ;
     sh:nodeKind sh:IRI ;
     sh:minCount 1 ;

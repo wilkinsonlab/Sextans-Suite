@@ -318,7 +318,7 @@ ERDERA: `AgentShape` on `vcard:Agent`. Health-RI: `KindShape` on `vcard:Kind`.
 | Datatype | ERDERA facet | Cardinality | Health-RI facet | Cardinality | Notes |
 |---|---|---|---|---|---|
 | Contact point | — | — | vcard:hasEmail | 1..1 | **Ask owners.** Health-RI: must be a mailto: IRI. ERDERA's contact point has only a URL. This is needed for every Catalog, Dataset and Data Service. |
-| Contact point | vcard:url | 1..1 | vcard:hasURL | 0..* | **Script.** Same role, different predicate: rename vcard:url → vcard:hasURL. Rename only. |
+| Contact point | vcard:url | 1..1 | vcard:hasURL | 0..* | **Script.** Same role, different predicate: rename vcard:url → vcard:hasURL. Rename only. FIXED for new installs (2026-12-17): the ERDERA shape now uses vcard:hasURL. |
 | Contact point | — | — | vcard:fn | 0..1 | **Optional (new).** |
 
 ---

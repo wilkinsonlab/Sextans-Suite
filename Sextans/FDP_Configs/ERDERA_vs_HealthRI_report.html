@@ -362,7 +362,7 @@
 <div class="table-wrap"><table class="props">
 <thead><tr><th>Datatype</th><th>ERDERA facet</th><th>Cardinality</th><th>Health-RI facet</th><th>Cardinality</th><th>Notes</th></tr></thead><tbody>
 <tr class="t-ask"><td>Contact point</td><td><code>—</code></td><td>—</td><td><code>vcard:hasEmail</code></td><td>1..1</td><td><span class="tag tag-ask">Ask owners</span> Health-RI: must be a mailto: IRI. ERDERA&#x27;s contact point has only a URL. This is needed for every Catalog, Dataset and Data Service.</td></tr>
-<tr class="t-script"><td>Contact point</td><td><code>vcard:url</code></td><td>1..1</td><td><code>vcard:hasURL</code></td><td>0..*</td><td><span class="tag tag-script">Script</span> Same role, different predicate: rename vcard:url → vcard:hasURL. Rename only.</td></tr>
+<tr class="t-script"><td>Contact point</td><td><code>vcard:url</code></td><td>1..1</td><td><code>vcard:hasURL</code></td><td>0..*</td><td><span class="tag tag-script">Script</span> Same role, different predicate: rename vcard:url → vcard:hasURL. Rename only. FIXED for new installs (2026-12-17): the ERDERA shape now uses vcard:hasURL.</td></tr>
 <tr class="t-optional"><td>Contact point</td><td><code>—</code></td><td>—</td><td><code>vcard:fn</code></td><td>0..1</td><td><span class="tag tag-optional">Optional (new)</span> </td></tr>
 </tbody></table></div>
 <h2>6. Not verified, and suggested next steps</h2>
