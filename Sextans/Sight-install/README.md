@@ -142,6 +142,23 @@ You will see a lot of information flowing on the screen.  You can probably ignor
 
 __Nota Bene: This script can only be run one time!__  Please do not run it again unless you really know what you're doing.
 
+## Configuring for Health-RI (instead of ERDERA)
+
+To use the [Health-RI Core metadata schema](https://github.com/Health-RI/health-ri-metadata) v2.1.0
+instead, do the same from `FDP_Configs/HealthRI/`:
+
+```
+./run-healthri-configuration.sh
+```
+
+Run one configuration or the other, not both, and run it before anyone creates metadata: records
+made under the old schemas are not converted. The Health-RI script can safely be run again.
+
+Both scripts also stop the FDP describing itself as a `dcat:DataService`. Out of the box, the FDP
+types its own root record as a DCAT Data Service, which confuses harvesters and the Virtual
+Platform; after either script it is typed only as a FAIR Data Point (`fdp-o:FAIRDataPoint`,
+`fdp-o:MetadataService`).
+
 <a name="securing"></a>
 
 ## Securing your Sextans Sight server

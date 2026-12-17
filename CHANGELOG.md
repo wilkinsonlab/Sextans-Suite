@@ -6,6 +6,30 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added: Health-RI configuration; the FDP no longer calls itself a Data Service (2026-12-17)
+
+- **`FDP_Configs/HealthRI/run-healthri-configuration.sh`** configures a Sight FDP with the
+  Health-RI Core metadata schema v2.1.0, the alternative to the ERDERA configuration. It loads
+  Health-RI's own SHACL bundles unmodified and follows their `Properties.yaml`: seven schemas
+  (Resource, Dataset, Catalog, Distribution, Dataset Series, Data Service, Table Group) and five
+  resource definitions (Analytics Distribution, Dataset Series, Sample Distribution, Variable,
+  Data Service). It can safely be run again.
+- **Both configuration scripts now stop the FDP typing its own root record as `dcat:DataService`
+  and `dcat:Resource`.** It is typed only `fdp-o:FAIRDataPoint` and `fdp-o:MetadataService`. The
+  ERDERA script's earlier attempt at this changed nothing, because the stock Metadata Service
+  schema still extended Data Service. Now that schema extends nothing, carries the root's own
+  fields, and the root is saved again so the FDP recomputes its types.
+- **Fixed: the ERDERA script crashed half-way since 2026-12-02** (a line defining `catalog` was
+  lost). It stopped before linking Biobank, Patient Registry, Guideline and the top-level Data
+  Service to the Catalog, and before linking the Data Service to the Distribution. FDPs
+  configured in that period lack those links.
+- **Fixed: the ERDERA script made the stock Resource schema concrete** (it was abstract).
+- Tested on fresh Sight installs (`feature/mongo-free` images of 2026-12-17): each script ran
+  cleanly, the root lost its DCAT types, the schemas and links came out as specified, and
+  Distributions are typed only `dcat:Distribution`.
+- **Mark Wilkinson** asked for the Health-RI configuration and insisted on breaking the root from
+  `dcat:DataService`, because that type breaks downstream tools.
+
 ### Changed: Sextans Sight installs without MongoDB (2026-12-16, branch `feature/mongo-free`, not yet released)
 
 - **New installs run `fdpserv3`, an FDP with MongoDB removed.** Its users, settings, schemas and

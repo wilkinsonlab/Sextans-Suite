@@ -2,7 +2,7 @@ require 'rest-client'
 require 'json'
 require 'fdp_client'
 
-puts 'This is the configuration script for the ERDERA FDP base configuration. It will overwrite the existing Resource, Dataset, Data Service, Distribution, and Catalog schemas with new definitions specific to ERDERA (Distribution no longer extends Resource), and it will create new Biobank, Patient Registry, and Guideline schemas. It will also create new resources for the Biobank, Patient Registry, Guideline, and two Data Services, and it will connect them to the Catalog and Distribution resources. Finally, it will break the connection between the top level FAIR Data Point resource and the Data Service by removing the Data Service schema from its list of schemas. '
+puts 'This is the configuration script for the ERDERA FDP base configuration. It will overwrite the existing Resource, Dataset, Data Service, Distribution, and Catalog schemas with new definitions specific to ERDERA (Distribution no longer extends Resource), and it will create new Biobank, Patient Registry, and Guideline schemas. It will also create new resources for the Biobank, Patient Registry, Guideline, and two Data Services, and it will connect them to the Catalog and Distribution resources. Finally, it will stop the FDP typing its own root record as a dcat:DataService.'
 puts 'This should be run immediately after installing Sextans Sight, and while the default user (albert.einstein) and password have not been modified.'
 puts 'You should docker-compose up the Sextans Sight to make the FDP acgtive. It will configure the FDP that is running on localhost.'
 puts 'During your Sextans Sight installation, you will have set the port for the FDP. Put that port into the docker run command'
@@ -58,6 +58,7 @@ begin
     schema.prefix = 'resource'
     schema.label = 'ERDERA Resource'
     schema.definition = File.read("#{schema_base}/resource.shacl")
+    schema.abstractschema = true # as in the stock FDP; the gem does not read this flag back
     warn "trying to overwrite existing schema with name: #{schema.name} and same UUID: #{schema.uuid}"
     schema.write_to_fdp(client: fdp)
     warn "version #{schema.version}"
@@ -377,6 +378,7 @@ schemaobjs = fdp.retrieve_current_schemas
 #   Making Connections....
 
 # Catalog gets four new children: Biobank, Patient Registry, Guideline, and the top-level Data Service.
+catalog = resources.find { |r| r.name == 'Catalog' }
 # :resourceDefinitionUuid, :relationUri, :listViewTitle, :listViewTagsUri, :listViewMetadata
 #
 # Biobanks and Patient Registries are dcat:Datasets (their schemas extend Dataset), so the Catalog links
@@ -440,17 +442,45 @@ puts JSON.pretty_generate(distribution.to_api_payload)
 
 distribution.write_to_fdp(client: fdp)
 
-# Break the connection between FDP and DataService
-# I will do this by causing it to inherit only FDP and Metadata Service schemas
-top = resources.find { |r| r.name == 'FAIR Data Point' }
-# add the new child - ERDERA Dataset Data Service
-# :resourceDefinitionUuid, :relationUri, :listViewTitle, :listViewTagsUri, :listViewMetadata
-top.schemas = [
-  schemaobjs.find { |s| s.name == 'Metadata Service' }.uuid,
-  schemaobjs.find { |s| s.name == 'FAIR Data Point' }.uuid
-]
+# Break the connection between the FDP and Data Service.
+# Stock FDP: the FAIR Data Point schema extends Metadata Service, which extends Data Service, which
+# extends Resource, so the FDP types its own root record dcat:DataService and dcat:Resource, which
+# confuses harvesters and the Virtual Platform. (Until 2026-12-17 this script tried to fix it by
+# listing Metadata Service and FAIR Data Point as the root's schemas, which changed nothing, because
+# Metadata Service still extended Data Service.) Now Metadata Service extends nothing and carries
+# the root's own fields (Schemas/metadata-service.shacl).
+metadata_service = schemaobjs.find { |s| s.name == 'Metadata Service' } || abort("Schema 'Metadata Service' not found")
+metadata_service.definition = File.read("#{schema_base}/metadata-service.shacl")
+metadata_service.description = 'The FAIR Data Point itself (Sextans; not a dcat:DataService)'
+metadata_service.parents = []
+metadata_service.write_to_fdp(client: fdp) || abort("Writing schema 'Metadata Service' failed (see above)")
 
-puts "\nNew FDP Payload:"
-puts JSON.pretty_generate(top.to_api_payload)
+# The root record keeps the types it was given at install time until it is saved again, and the FDP
+# recomputes them from the schemas on every save. So save it again, minus the old types: the FDP
+# checks a record against every published shape whose target class the record mentions, so a root
+# still saying "dcat:DataService" would fail the ERDERA Data Service shape. Its publisher's
+# foaf:Agent type goes too, so that later edits are not held to other schemas' Agent shapes.
+dcat = 'http://www.w3.org/ns/dcat#'
+fdpo = 'https://w3id.org/fdp/fdp-o#'
+old_root_types = ["#{dcat}DataService", "#{dcat}Resource", 'http://xmlns.com/foaf/0.1/Agent']
+jsonld_headers = { Authorization: "Bearer #{fdp.token}", accept: 'application/ld+json',
+                   content_type: 'application/ld+json' }
+root_graph = JSON.parse(RestClient.get("#{base_url}/", jsonld_headers).body)
+Array(root_graph.is_a?(Hash) ? root_graph['@graph'] || [root_graph] : root_graph).each do |node|
+  next unless node['@type']
 
-top.write_to_fdp(client: fdp)
+  node['@type'] = Array(node['@type']) - old_root_types
+  node.delete('@type') if node['@type'].empty?
+end
+begin
+  RestClient.put("#{base_url}/", root_graph.to_json, jsonld_headers)
+rescue RestClient::ExceptionWithResponse => e
+  abort "Re-saving the FDP root record failed (HTTP #{e.response.code}): #{e.response.body}"
+end
+
+graph = JSON.parse(RestClient.get("#{base_url}/", accept: 'application/ld+json').body)
+graph = graph['@graph'] if graph.is_a?(Hash) && graph['@graph']
+root = Array(graph).find { |n| Array(n['@type']).include?("#{fdpo}FAIRDataPoint") } || {}
+puts "\nFDP root record #{root['@id']} is now typed:"
+Array(root['@type']).each { |t| puts "  #{t}" }
+abort 'The root is still typed dcat:DataService: please report this.' if Array(root['@type']).include?("#{dcat}DataService")

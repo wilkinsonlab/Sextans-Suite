@@ -1,0 +1,11 @@
+services:
+  fdp-config:
+    build: .
+    image: markw/healthri-fdp-config:0.0.1
+    network_mode: host                    # lets the container reach the FDP on localhost:PORT
+    stdin_open: true
+    tty: true
+    environment:
+      - FDP_PORT=${FDP_PORT:?Set FDP_PORT to the port you chose for your FDP during Sextans Sight installation, e.g. run ./run-healthri-configuration.sh instead of calling docker compose directly}
+      - FDP_EMAIL=${FDP_EMAIL:-albert.einstein@example.com}
+      - FDP_PASSWORD=${FDP_PASSWORD:-password}
