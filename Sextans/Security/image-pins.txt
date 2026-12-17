@@ -1,0 +1,10 @@
+# Image pins from security-patch.sh, 2026-12-17. Copy the line for each image
+# your docker-compose file uses into its "image:" field.
+fdpserv3 (FDP, no MongoDB):           fairdatasystems/fdpserv3:2026-12-17@sha256:a440251e0d78a6f357c7f4e8bb2df2e8171977280d23d4ad929601f8debeb7f9
+fdpserv2 (FDP with MongoDB):          fairdatasystems/fdpserv2:2026-12-17@sha256:09150a2d65d22fa10e4368482ecc5123b00cc0b61d34af179340df8a1ba9ede0
+mdb (MongoDB, for fdpserv2 only):     fairdatasystems/mdb:2026-12-17@sha256:4675d3366badb566e5e36d2b495dbf4d00c1bdbe07c173d0e8feee27cd1f50dd
+fdpclient:                            fairdatasystems/fdpclient:2026-12-17@sha256:ecd7f6610d7208b83b6455f0e1adca1b8bc31de1074ef55619d9f357f8b9cc40
+virtuoso (metadata and FDP store):    fairdatasystems/virtuoso:2026-12-17@sha256:3eb333c0d1a63eec52db47b1953084a7433c22f01dff7bcceac10f447f295e22
+cdeb2:                                fairdatasystems/cdeb2:2026-12-17@sha256:ea7c82c0e0ff19744589e011c733f0b840cdf3e7678674848011dd7481b8f887
+care2:                                fairdatasystems/care2:2026-12-17@sha256:afa0b62d71aa9b730dc5c47b538078beaf09f9635bb18d5434ad86d647c30df9
+yrml:                                 fairdatasystems/yrml:2026-12-17@sha256:cafdec0f7bc425cbba2505e9f732524aeb6bc1ade29bf2c448d350dfbac74a67

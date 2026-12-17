@@ -1,7 +1,7 @@
 services:
 
   fdp:
-    image: fairdatasystems/fdpserv2:2026-12-16@sha256:f505a5b522b331af04d103f51720a092514adce800ba4a66db8afe05336e24ef
+    image: fairdatasystems/fdpserv3:2026-12-17@sha256:a440251e0d78a6f357c7f4e8bb2df2e8171977280d23d4ad929601f8debeb7f9
     restart: always
     hostname: fdp
     security_opt:
@@ -13,7 +13,7 @@ services:
     volumes:
       - ./fdp/application-{PREFIX}.yml:/fdp/application.yml:ro
     depends_on:
-      - mongo
+      - store
       - virtuoso
     networks:
       - {PREFIX}-frontend
@@ -22,7 +22,7 @@ services:
 
   # FAIR Data Point client
   fdp_client:
-    image: fairdatasystems/fdpclient:2026-12-16@sha256:d64eba91ec127856f1b42b43791efc63d57ed55816a9cd3c753413ed774e66d5
+    image: fairdatasystems/fdpclient:2026-12-17@sha256:ecd7f6610d7208b83b6455f0e1adca1b8bc31de1074ef55619d9f357f8b9cc40
     hostname: fdpclient
     restart: always
     security_opt:
@@ -53,7 +53,7 @@ services:
 
 
   virtuoso:
-    image: fairdatasystems/virtuoso:2026-12-16@sha256:eaa9b56a6b2d53e96e58812c49f92e0c1a5e5b01810de7dc75ea0efcafadb963
+    image: fairdatasystems/virtuoso:2026-12-17@sha256:3eb333c0d1a63eec52db47b1953084a7433c22f01dff7bcceac10f447f295e22
     restart: always
     hostname: virtuoso
     security_opt:
@@ -88,31 +88,36 @@ services:
       - {PREFIX}-backend
 
 
-  # Mongo for FDP server
-  mongo:
-    image: fairdatasystems/mdb:2026-12-16@sha256:2d0e4c39f05a2e002aa40fae0486b2f36a4223f2c25dc62816fbe9c32775b8cb
-    hostname: mongo
+  # FDP's application data (users, schemas, resource definitions, settings,
+  # access rights). Same Virtuoso image as `virtuoso`, but a separate database
+  # used only over SQL (JDBC, store:1111) -- it holds no RDF. Kept apart from
+  # the metadata store so the two never share credentials or a SPARQL
+  # endpoint, and each can be backed up or restored on its own.
+  store:
+    image: fairdatasystems/virtuoso:2026-12-17@sha256:3eb333c0d1a63eec52db47b1953084a7433c22f01dff7bcceac10f447f295e22
     restart: always
+    hostname: store
     security_opt:
       - "no-new-privileges:true"
     cap_drop:
       - ALL
     cap_add:
-      # mongod's entrypoint chowns /data/db and drops from root to the
-      # mongodb user via gosu at startup -- these are required for that.
+      # Same entrypoint as `virtuoso` above, so the same capabilities.
       - CHOWN
-      - SETUID
-      - SETGID
       - DAC_OVERRIDE
       - FOWNER
+      - SETUID
+      - SETGID
     environment:
-      - "MONGO_INITDB_ROOT_USERNAME=fdpadmin"
-      - "MONGO_INITDB_ROOT_PASSWORD=${Mongo_Pass}"
+      - "DBA_PASSWORD=${STORE_PASS}"
     mem_limit: 1g
     cpus: 1
+    # No host port: only fdp talks to it, over the backend network.
     volumes:
-      - {PREFIX}-mongo-data:/data/db
-      - {PREFIX}-mongo-init:/docker-entrypoint-initdb.d/
+      - {PREFIX}-store:/opt/virtuoso-opensource/database
+      # As for `virtuoso`: a no-op against the existing database, which the
+      # install's config step created (with this lockdown applied).
+      - ./virtuoso-initdb:/opt/virtuoso-opensource/initdb.d:ro
     networks:
       - {PREFIX}-backend
 
@@ -120,19 +125,17 @@ services:
 volumes:
   {PREFIX}-virtuoso:
     external: true
-  {PREFIX}-mongo-data:
-    external: true
-  {PREFIX}-mongo-init:
+  {PREFIX}-store:
     external: true
 
 networks:
-  # backend is `internal: true`: virtuoso and mongo can neither reach the
+  # backend is `internal: true`: virtuoso and store can neither reach the
   # internet nor publish a host port, and need neither. fdp is on both
   # networks and keeps internet access through frontend (it needs it to ping
   # the index it is registered with). fdp_client, the only service with a
   # published port, is on frontend only, so it can only ever reach `fdp`, never
-  # virtuoso/mongo directly. Tested 2026-12-16: FDP pages and API served
-  # normally; virtuoso and mongo could not reach github.com, fdp could.
+  # virtuoso/store directly. Tested 2026-12-16: FDP pages and API served
+  # normally; store could not reach github.com, fdp could.
   {PREFIX}-backend:
     internal: true
   {PREFIX}-frontend:

@@ -1,7 +1,7 @@
 services:
 
   virtuoso:
-    image: fairdatasystems/virtuoso:2026-12-16@sha256:eaa9b56a6b2d53e96e58812c49f92e0c1a5e5b01810de7dc75ea0efcafadb963
+    image: fairdatasystems/virtuoso:2026-12-17@sha256:3eb333c0d1a63eec52db47b1953084a7433c22f01dff7bcceac10f447f295e22
     restart: always
     hostname: virtuoso
     security_opt:
@@ -41,7 +41,7 @@ services:
 
 
   cde-box-daemon:
-    image:  fairdatasystems/cdeb2:2026-12-16@sha256:8aae6ccc4a70fba52035fd5c257e4e525556b9b4b4373773491ef321f3bf3776    # to use the CARE-SM-2 models with the care-sm-2 toolkit
+    image:  fairdatasystems/cdeb2:2026-12-17@sha256:ea7c82c0e0ff19744589e011c733f0b840cdf3e7678674848011dd7481b8f887    # to use the CARE-SM-2 models with the care-sm-2 toolkit
     security_opt:
       - "no-new-privileges:true"
     cap_drop:
@@ -68,7 +68,7 @@ services:
       - {PREFIX}-egress
 
   caresm:
-    image: fairdatasystems/care2:2026-12-16@sha256:79719c4115f2a0ffe08fa05ce77080b1508d1e322a2c29cac923035b5913d256
+    image: fairdatasystems/care2:2026-12-17@sha256:afa0b62d71aa9b730dc5c47b538078beaf09f9635bb18d5434ad86d647c30df9
     hostname: caresm
     # The image itself has no non-root user baked in, but a plain uid:gid
     # override works cleanly -- verified live, no startup issues.
@@ -85,7 +85,7 @@ services:
       - {PREFIX}-backend
 
   yarrrml-rdfizer:
-    image: fairdatasystems/yrml:2026-12-16@sha256:54f5d782d82195dc300fe544b4ce08451fbeb9805e81e1f404242d80baced5cb
+    image: fairdatasystems/yrml:2026-12-17@sha256:cafdec0f7bc425cbba2505e9f732524aeb6bc1ade29bf2c448d350dfbac74a67
     hostname: yarrrml-rdfizer
     security_opt:
       - "no-new-privileges:true"

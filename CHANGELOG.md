@@ -26,6 +26,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   catalog and its access rights survived `docker compose down`/`up`. The store could not reach
   the internet. That test found an FDP bug that emptied the store on every shutdown, fixed in
   `fdpserv3` before release.
+- **Images for testing published on 2026-12-17** (tag `2026-12-17`, pinned by digest in this
+  branch's templates and in `Security/image-pins.txt`). All eight passed the boot check; the
+  scans add one finding, `fdpserv3`'s `guava` HIGH, the same one `fdpserv2` has (see
+  `VULNERABILITY_TRIAGE.md`). A fresh install from the published images passed the same checks
+  as above, including publishing a catalog and a full restart.
 - **Mark Wilkinson** decided to drop MongoDB for a separate Virtuoso. He chose the image name
   `fdpserv3`, and decided to hold the release until existing sites can migrate.
 
