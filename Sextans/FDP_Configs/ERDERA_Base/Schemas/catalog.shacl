@@ -9,7 +9,9 @@
 :CatalogShape a sh:NodeShape ;
   sh:targetClass dcat:Catalog ;
   sh:property [
-    sh:path foaf:homePage ;
+    # foaf:homepage, the FOAF term (as Health-RI uses). The standard FDP Catalog shape had
+    # foaf:homePage, which FOAF does not define. (2026-12-17)
+    sh:path foaf:homepage ;
     sh:name "Catalog Homepage" ;
     sh:nodeKind sh:IRI ;
     sh:maxCount 1 ;
