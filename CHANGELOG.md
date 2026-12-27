@@ -6,6 +6,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Documentation: letting Severance Internal query this Virtuoso (2026-12-27)
+
+- **New section in `Sextans/Fix-install/README.md`, "Letting Severance Internal query this Virtuoso".** Virtuoso has no
+  port and an internal network, and only `dba` can read, so Severance Internal could not use it without
+  someone opening a port or handing out `dba`. The section adds Virtuoso to a separate internal Docker
+  network, `severance-triplestore`, shared with Severance Internal only, and creates a read-only
+  `severance` account with three `isql` commands (it can read; writes and Basic authentication are
+  refused). Tested on 2026-12-27 with this installer's Virtuoso image. It links Severance's guide
+  `docs/ONE_SERVER.md` for the rest of the layout. Mark Wilkinson asked for it, after running
+  Severance on the SIMPATHIC server; the same section is in Rare2FAIR's R2F Internal guide.
+
 ### Added: Health-RI configuration; the FDP no longer calls itself a Data Service (2026-12-17)
 
 - **`FDP_Configs/HealthRI/run-healthri-configuration.sh`** configures a Sight FDP with the

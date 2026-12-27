@@ -16,6 +16,7 @@ It consists of 4 "dockreized" components, all of them _mandatory_, but with diff
 - [Installation requirements](#requirements)
 - [Downloading Fix](#downloading)
 - [Installing Fix](#installing)
+- [Letting Severance Internal query this Virtuoso](#severance)
 - [Quick Start - Data Transformations](#testing)
 
 <a name="requirements"></a>
@@ -199,6 +200,75 @@ on the new file, since the containers (running as their own fixed UID) can't see
 their user has no read/execute permission on yet.
 
 
+<a name="severance"></a>
+
+### Letting Severance Internal query this Virtuoso
+
+[Severance](https://github.com/FAIR-Data-Systems/Severance) lets outside callers run only the queries
+you have approved. Its **Internal** component is the part that queries this Virtuoso. Out of the box it
+cannot: Virtuoso has no port, its network is internal, and only `dba` can read. **Do NOT give Severance
+the `dba` account, and do NOT publish Virtuoso's port to make this work!** Instead, with Severance
+Internal on this same server:
+
+**1. Create the network Internal and Virtuoso will share** (once per server; skip it if it exists):
+
+    docker network create --internal severance-triplestore
+
+**2. Put Virtuoso on it**, under the name `triplestore`. In your `docker-compose-ACME.yml`:
+
+```diff
+   virtuoso:
+     ...
+     networks:
+-      - ACME-backend
++      ACME-backend: {}
++      severance-triplestore:
++        aliases: [triplestore]
+ ...
+ networks:
+   ACME-backend:
+     internal: true
+   ACME-egress:
++  severance-triplestore:
++    external: true
+```
+
+(If you run more than one install on this server, give each Virtuoso its own name, e.g.
+`acme-triplestore`.) **Rerunning the installer overwrites this file**, so redo this change after a
+reinstall.
+
+**3. Create a read-only account for Severance.** From your `ACME-Sextans-Fix` folder, as `dba`:
+
+    docker compose -f docker-compose-ACME.yml exec -T virtuoso isql 1111 dba "<your dba password>" <<'EOF'
+    DB.DBA.USER_CREATE('severance', '<a new password for Severance>');
+    GRANT SPARQL_SELECT TO "severance";
+    DB.DBA.RDF_DEFAULT_USER_PERMS_SET('severance', 1);
+    EOF
+
+These create the account, let it use the SPARQL endpoints, and let it read every graph -- it can read
+all your records, so guard its password like `dba`'s. It cannot write: an `INSERT` with it is refused
+(`SR186: No permission`). What outside callers can get is still limited to the queries you install in
+Severance Internal.
+
+**4. Restart Virtuoso:** `docker compose -f docker-compose-ACME.yml up -d`.
+
+**5. In Severance Internal's `.env`:**
+
+    TRIPLESTORE_URL=http://triplestore:8890/sparql-auth
+    TRIPLESTORE_USER=severance
+    TRIPLESTORE_PASS=<the password from step 3>
+
+and add Internal to the `severance-triplestore` network. Severance's guide
+[Running everything on one server](https://github.com/FAIR-Data-Systems/Severance/blob/master/docs/ONE_SERVER.md) has that change, and the rest of the layout (External, a
+facade, checks).
+
+**Check:** `docker network inspect severance-triplestore --format '{{range .Containers}}{{.Name}} {{end}}'`
+should list this Virtuoso and Severance Internal -- **nothing else.** Never put Virtuoso on the network
+Severance External or a facade uses: they face the internet.
+
+This was tested on 2026-12-27 with this installer's Virtuoso image and anonymous-read lockdown: the
+`severance` account could read, its writes and Basic authentication were refused, and a container
+outside `severance-triplestore` could not even resolve Virtuoso's name.
 
 
 # CARE-SM Sextans Fix Quick Start!
