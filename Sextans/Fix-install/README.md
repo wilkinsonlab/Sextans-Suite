@@ -258,9 +258,29 @@ Severance Internal.
     TRIPLESTORE_USER=severance
     TRIPLESTORE_PASS=<the password from step 3>
 
-and add Internal to the `severance-triplestore` network. Severance's guide
-[Running everything on one server](https://github.com/FAIR-Data-Systems/Severance/blob/master/docs/ONE_SERVER.md) has that change, and the rest of the layout (External, a
-facade, checks).
+and add Internal to the `severance-triplestore` network, in Internal's `docker-compose.yml`. Which
+change depends on where Severance External runs:
+
+- **External on another server** (the usual Severance setup): Internal joins `severance-triplestore`
+  AND keeps its `default` network. **Don't leave out `default`!** `severance-triplestore` has no route
+  out, so Internal could no longer reach External.
+
+  ```diff
+       user: "${UID:-1000}:${GID:-1000}"
+  +    networks:
+  +      default: {}
+  +      severance-triplestore: {}
+  +
+  +networks:
+  +  severance-triplestore:
+  +    external: true
+  ```
+
+  `EXTERNAL_URL` stays External's real address. See also
+  [Installing Internal](https://github.com/FAIR-Data-Systems/Severance/blob/master/internal/README.md).
+- **External on this same server:** follow Severance's guide
+  [Running everything on one server](https://github.com/FAIR-Data-Systems/Severance/blob/master/docs/ONE_SERVER.md) instead -- Internal then joins a shared `severance`
+  network at a fixed address, and External needs no published port.
 
 **Check:** `docker network inspect severance-triplestore --format '{{range .Containers}}{{.Name}} {{end}}'`
 should list this Virtuoso and Severance Internal -- **nothing else.** Never put Virtuoso on the network

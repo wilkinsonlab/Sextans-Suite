@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Documentation: letting Severance Internal query this Virtuoso (2026-12-27)
 
+- **Severance External on another server:** the section now shows Severance Internal's own compose
+  change for that case -- join `severance-triplestore` and keep `default`, or Internal loses its route to
+  External (tested). The one-server case still points to Severance's `docs/ONE_SERVER.md`.
+
 - **New section in `Sextans/Fix-install/README.md`, "Letting Severance Internal query this Virtuoso".** Virtuoso has no
   port and an internal network, and only `dba` can read, so Severance Internal could not use it without
   someone opening a port or handing out `dba`. The section adds Virtuoso to a separate internal Docker
